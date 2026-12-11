@@ -2,7 +2,7 @@
 <html lang="en-GB"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A-level revision binder</title>
-<meta name="claude:search" content="An A-level revision website covering subjects across the AQA, OCR, Pearson Edexcel and Eduqas exam boards, with free accounts. Sign up with an email and password, then a short quiz asks your year, your subjects and your exam boards and pins them as tabs; revised ticks sync across devices. Each specification has Year 1 and Year 2 topic notes with subtopics in the sidebar, in-depth explanations, step-by-step worked examples with hideable solutions, exam tips, and practice questions that open a pop-up with the answer and full method. A back button, search and coloured subject tabs make it easy to move around.">
+<meta name="claude:search" content="An A-level revision website covering subjects across the AQA, OCR, Pearson Edexcel and Eduqas exam boards, with free accounts. Sign up with an email and password, then a short quiz asks your year, your subjects and your exam boards and pins them as tabs; revised ticks sync across devices. Each specification has Year 1 and Year 2 topic notes with subtopics that slide down in the sidebar, in-depth explanations, step-by-step worked examples with hideable solutions, exam tips, and practice questions that open a pop-up with the answer and full method. Smooth animations when switching tabs and topics, a back button, search and coloured subject tabs.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -155,6 +155,63 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 </dialog>
 
 <style>
+/* ---------- motion ---------- */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--spring:cubic-bezier(.34,1.56,.64,1)}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes slideL{from{opacity:0;transform:translateX(36px)}to{opacity:1;transform:none}}
+@keyframes slideR{from{opacity:0;transform:translateX(-36px)}to{opacity:1;transform:none}}
+@keyframes dropIn{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes popIn{from{opacity:0;transform:translateY(10px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.12)}100%{transform:scale(1)}}
+@keyframes grow{from{width:0}}
+/* page transitions */
+main.enter>*{animation:fadeUp .38s var(--ease) both}
+main.enter.fwd>*{animation-name:slideL}
+main.enter.bwd>*{animation-name:slideR}
+main.enter .cards>*,main.enter .sgrid>*,main.enter .bgrid>*,main.enter .qgrid>*,main.enter .ovgrid>*,main.enter .res>*{animation:popIn .42s var(--ease) both;animation-delay:calc(min(var(--i,0),14) * 28ms + 80ms)}
+main.enter .meter i{animation:grow .75s var(--ease) both;animation-delay:.25s}
+/* tabs */
+.tabs{padding-top:6px;margin-top:-6px}
+.tabs a{transition:background-color .25s var(--ease),color .25s var(--ease),transform .25s var(--spring),box-shadow .25s}
+.tabs a:hover{transform:translateY(-2px)}
+.tabs a.on{transform:translateY(-3px);box-shadow:0 -4px 14px -6px var(--tc)}
+.tabs a i{transition:background-color .25s,transform .3s var(--spring)}
+.tabs a.on i{transform:rotate(45deg) scale(.9)}
+/* sidebar */
+aside a{transition:background-color .2s var(--ease),color .2s,padding-left .2s var(--ease)}
+aside a:hover{padding-left:14px}
+aside a.on{padding-left:10px}
+aside .chev{transition:transform .3s var(--spring)}
+aside.enter-subs .subs{animation:dropIn .3s var(--ease) both;transform-origin:top}
+aside.enter-subs .subs button{animation:dropIn .3s var(--ease) both;animation-delay:calc(var(--i,0) * 30ms + 60ms)}
+aside .subs button{transition:background-color .2s,color .2s,transform .2s var(--ease)}
+aside .subs button:hover{transform:translateX(3px)}
+aside a b.ok{animation:pop .35s var(--spring)}
+@media(max-width:860px){aside.open{animation:dropIn .28s var(--ease)}}
+/* cards and buttons */
+.card,.stile,.bcard,.qcard,.res a,.btn,.tick,.pin,.opt,#acct,#back{transition:transform .22s var(--spring),box-shadow .22s var(--ease),background-color .2s,border-color .2s,color .2s}
+.stile:hover,.bcard:hover,.res a:hover{transform:translateY(-3px);box-shadow:0 12px 24px -16px rgba(0,0,0,.35)}
+.qcard:hover{transform:translateX(4px)}
+.btn:active,.tick:active,.pin:active,.opt:active,.qcard:active,#acct:active,#back:active{transform:scale(.96)}
+.tick.pop{animation:pop .4s var(--spring)}
+#back:hover{transform:translateX(-3px)}
+/* worked solutions */
+.sol:not([hidden]){animation:dropIn .3s var(--ease)}
+/* dialogs */
+dialog[open]{animation:popIn .28s var(--ease)}
+dialog[open]::backdrop{animation:fadeIn .25s ease}
+dialog.closing{animation:fadeOut .18s ease forwards}
+@keyframes fadeOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
+#dbody.swap>*{animation:fadeIn .25s ease both}
+.qbody.fwd>*{animation:slideL .32s var(--ease) both}
+.qbody.bwd>*{animation:slideR .32s var(--ease) both}
+.qbody .opts>*{animation:popIn .3s var(--ease) both;animation-delay:calc(min(var(--i,0),20) * 18ms + 60ms)}
+.opt.just{animation:pop .3s var(--spring)}
+.qdots span{transition:background-color .3s,color .3s}
+#toast{transition:opacity .25s,transform .35s var(--spring)}
+</style>
+<style>
 #back{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:700;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px}#back[hidden]{display:none}
 #acct{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;flex:none}
 #acct.in{background:var(--soft);color:var(--ink)}
@@ -224,6 +281,9 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 <script>
 {
 const $=s=>document.querySelector(s);
+const stagger=root=>root.querySelectorAll('.cards,.sgrid,.bgrid,.qgrid,.ovgrid,.res,.opts,.subs').forEach(g=>[...g.children].forEach((c,i)=>c.style.setProperty('--i',i)));
+let animT,prevKey='';
+function animate(dir){main.classList.remove('enter','fwd','bwd');void main.offsetWidth;stagger(main);main.classList.add('enter');if(dir)main.classList.add(dir);clearTimeout(animT);animT=setTimeout(()=>main.classList.remove('enter','fwd','bwd'),1100)}
 const main=$('#main'),side=$('#side'),dlg=$('#dlg');
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let done=LS.get('rev-done',{});
@@ -306,7 +366,7 @@ function topic(p,d,t){
  <section class="qs" id="qs"><h2>Practice questions</h2><p>Work each one out on paper, then click it for the answer and full method.</p>
  <div class="qgrid">${t.q.map((q,i)=>`<button class="qcard" data-i="${i}"><span>${i+1}</span><span>${q.q}</span></button>`).join('')}</div></section>
  <nav class="pn">${pr?`<a href="#${pr.key}"><small>← Previous</small>${esc(pr.t)}</a>`:'<span></span>'}${nx?`<a href="#${nx.key}" style="text-align:right"><small>Next →</small>${esc(nx.t)}</a>`:''}</nav></article>`;
- $('#tk').onclick=()=>{done[t.key]?delete done[t.key]:done[t.key]=1;save();topic(p,d,t);sidebar(p,d)};
+ $('#tk').onclick=()=>{done[t.key]?delete done[t.key]:done[t.key]=1;save();const y=scrollY;topic(p,d,t);sidebar(p,d);scrollTo(0,y);$('#tk').classList.add('pop')};
  main.querySelectorAll('.qcard').forEach(b=>b.onclick=()=>openQ(+b.dataset.i));
  main.querySelectorAll('.solbtn').forEach(b=>b.onclick=()=>{const sol=b.nextElementSibling;const h=!sol.hidden;sol.hidden=h;b.textContent=h?'Show worked solution':'Hide worked solution';b.setAttribute('aria-expanded',String(!h))});
  if(window.spy)spy.disconnect();
@@ -320,12 +380,13 @@ function openQ(i){
  $('#dlgt').textContent=`${curT.t} · Question ${i+1} of ${curT.q.length}`;
  $('#dbody').innerHTML=`<div class="dq">${q.q}</div><div class="lab">Answer</div><div class="da">${q.a}</div><div class="lab">How to get it</div><div class="de">${q.e}</div>`;
  $('#dp').disabled=i===0;$('#dn').disabled=i===curT.q.length-1;
- math($('#dbody'));if(!dlg.open)dlg.showModal();$('#dbody').scrollTop=0;dlg.scrollTop=0;
+ math($('#dbody'));const db=$('#dbody');db.classList.remove('swap');void db.offsetWidth;db.classList.add('swap');if(!dlg.open)dlg.showModal();$('#dbody').scrollTop=0;dlg.scrollTop=0;
 }
-$('#dx').onclick=()=>dlg.close();
+const softClose=d=>{if(!d.open||d.classList.contains('closing'))return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.close();return}d.classList.add('closing');setTimeout(()=>{d.classList.remove('closing');d.close()},170)};window.softClose=softClose;
+$('#dx').onclick=()=>softClose(dlg);
 $('#dp').onclick=()=>qi>0&&openQ(qi-1);
 $('#dn').onclick=()=>curT&&qi<curT.q.length-1&&openQ(qi+1);
-dlg.addEventListener('click',e=>{if(e.target===dlg)dlg.close()});
+dlg.addEventListener('click',e=>{if(e.target===dlg)softClose(dlg)});
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('#dn').click();if(e.key==='ArrowLeft')$('#dp').click()});
 
 function search(term){
@@ -337,7 +398,7 @@ function search(term){
     if(inT||sub||snip)hits.push({h:`#${p.id}-${i}`,c:s.col,a:`${s.name} · ${p.board}`,b:tt,snip:snip||(sub?'Subtopic: '+sub:''),score:inT?0:1})})})});
  hits.sort((a,b)=>(a.score||0)-(b.score||0));
  solo(true);document.body.style.setProperty('--c','#16181d');main.style.maxWidth='900px';
- $('#back').hidden=false;main.innerHTML=`<h1>Search: “${esc(term)}”</h1><p class="lede">${hits.length} result${hits.length===1?'':'s'}. Searches topic and subtopic titles in every subject, plus the full notes of subjects you've opened.</p><div class="res">${hits.slice(0,100).map(h=>`<a href="${h.h}" style="border-left:5px solid ${h.c}"><small>${esc(h.a)}</small><br><strong>${esc(h.b)}</strong>${h.snip?`<br><small>${esc(h.snip)}</small>`:''}</a>`).join('')}</div>`;
+ const firstS=prevKey!=='search';$('#back').hidden=false;prevKey='search';main.innerHTML=`<h1>Search: “${esc(term)}”</h1><p class="lede">${hits.length} result${hits.length===1?'':'s'}. Searches topic and subtopic titles in every subject, plus the full notes of subjects you've opened.</p><div class="res">${hits.slice(0,100).map(h=>`<a href="${h.h}" style="border-left:5px solid ${h.c}"><small>${esc(h.a)}</small><br><strong>${esc(h.b)}</strong>${h.snip?`<br><small>${esc(h.snip)}</small>`:''}</a>`).join('')}</div>`;if(firstS)animate();else stagger(main);
 }
 let st;$('#q').addEventListener('input',e=>{clearTimeout(st);const v=e.target.value.trim();st=setTimeout(()=>{if(v.length>1)search(v);else route()},200)});
 
@@ -361,18 +422,24 @@ $('#back').onclick=()=>{
 };
 async function route(){
  const h=location.hash.slice(1)||'home';
+ const key=h;let dir='';
+ {const a=prevKey.match(/^(.+)-(\d+)$/),b=h.match(/^(.+)-(\d+)$/);if(a&&b&&a[1]===b[1]&&SPEC[b[1]])dir=+b[2]>+a[2]?'fwd':'bwd'}
+ const same=key===prevKey;prevKey=key;
  $('#back').hidden=h==='home'&&!$('#q').value.trim();
- if(h.startsWith('subj-')&&SUBJ[h.slice(5)]){cur=curT=null;subject(SUBJ[h.slice(5)]);markTab(h);window.scrollTo(0,0);return}
+ if(h.startsWith('subj-')&&SUBJ[h.slice(5)]){cur=curT=null;subject(SUBJ[h.slice(5)]);markTab(h);window.scrollTo(0,0);if(!same)animate();return}
  let m=h.match(/^(.+)-(\d+)$/);let id=m&&SPEC[m[1]]?m[1]:h,ti=m&&SPEC[m[1]]?+m[2]:null;
  const p=SPEC[id];
- if(!p){cur=curT=null;home();return}
- if(!p.ready){subject(p.s);return}
+ if(!p){cur=curT=null;home();if(!same)animate();return}
+ if(!p.ready){subject(p.s);if(!same)animate();return}
  let d;try{d=await load(id)}catch(e){solo(true);main.innerHTML='<p>Sorry — these notes could not be loaded. Check your connection and refresh.</p>';return}
  if(cur!==id)filter='';
  cur=id;solo(false);document.body.style.setProperty('--c',p.s.col);markTab(id);
  curT=ti!==null&&d.all[ti]||null;
+ const prevT=side.dataset.t;side.dataset.t=curT?curT.key:'';
  sidebar(p,d);
+ if(curT&&prevT!==curT.key){side.classList.remove('enter-subs');void side.offsetWidth;stagger(side);side.classList.add('enter-subs');setTimeout(()=>side.classList.remove('enter-subs'),900)}
  curT?topic(p,d,curT):overview(p,d);
+ if(!same)animate(dir);
  side.classList.remove('open');$('#sidebtn').setAttribute('aria-expanded','false');
  window.scrollTo(0,0);
  const on=side.querySelector('a.on');if(on)on.scrollIntoView({block:'nearest'});
@@ -408,7 +475,7 @@ window.openAuth=function(mode){
  if(me){accountPanel();return}
  amode=mode||'login';authForm();adlg.showModal();
 };
-function wireX(){adlg.querySelectorAll('.ax').forEach(b=>b.onclick=()=>adlg.close())}
+function wireX(){adlg.querySelectorAll('.ax').forEach(b=>b.onclick=()=>softClose(adlg))}
 function authForm(msg,err){
  const su=amode==='signup',fp=amode==='forgot',np=amode==='newpass';
  const title=su?'Create your account':fp?'Reset your password':np?'Choose a new password':'Log in';
@@ -496,14 +563,14 @@ function showErr(what,e){const m=[e&&e.message,e&&e.code&&'code '+e.code,e&&e.hi
 function toast(t,ms){let el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),ms||3500)}
 
 // ----- onboarding quiz -----
-let qz={step:0,year:'',subs:[]};
+let qz={step:0,year:'',subs:[]},qdir='';
 window.openQuiz=function(){
  const pr=profile||{};
  qz={step:0,year:pr.year||'',subs:(pr.subjects||[]).map(x=>({...x}))};
  drawQuiz();if(!odlg.open)odlg.showModal();
 };
-function quizClose(){odlg.close();drawAcct();if(!(profile&&profile.year))toast('You can finish setting up any time from "My account".')}
-function setOn(btn,on){btn.classList.toggle('on',on);btn.setAttribute('aria-checked',String(on))}
+function quizClose(){softClose(odlg);drawAcct();if(!(profile&&profile.year))toast('You can finish setting up any time from "My account".')}
+function setOn(btn,on){btn.classList.toggle('on',on);btn.classList.remove('just');if(on){void btn.offsetWidth;btn.classList.add('just')}btn.setAttribute('aria-checked',String(on))}
 function drawQuiz(){
  const steps=['Your year','Your subjects','Your exam boards'];
  let body='';
@@ -531,11 +598,12 @@ function drawQuiz(){
  });
  odlg.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{qz.subs.find(x=>x.s===b.dataset.sub).b=b.dataset.b||null;b.parentElement.querySelectorAll('button').forEach(o=>setOn(o,o===b))});
  const qf=$('#qf');if(qf)qf.oninput=()=>{const f=qf.value.trim().toLowerCase();let n=0;odlg.querySelectorAll('[data-s]').forEach(b=>{const show=!f||b.dataset.n.includes(f);b.hidden=!show;if(show)n++});$('#qnone').hidden=n>0};
- nb.onclick=()=>{if(nb.disabled)return;if(qz.step<2){qz.step++;drawQuiz();odlg.querySelector('.qbody').scrollTop=0}else finishQuiz()};
- const bb=$('#qb');if(bb)bb.onclick=()=>{qz.step--;drawQuiz()};
+ nb.onclick=()=>{if(nb.disabled)return;if(qz.step<2){qz.step++;qdir='fwd';drawQuiz();odlg.querySelector('.qbody').scrollTop=0}else finishQuiz()};
+ const bb=$('#qb');if(bb)bb.onclick=()=>{qz.step--;qdir='bwd';drawQuiz()};
  const cb=$('#qc');if(cb)cb.onclick=quizClose;
  $('#qx').onclick=quizClose;
  refresh();
+ const qb=odlg.querySelector('.qbody');stagger(qb);if(qdir)qb.classList.add(qdir);qdir='';
  const first=odlg.querySelector('.qbody .opt.on')||odlg.querySelector('.qbody .opt');if(first&&qz.step!==1)first.focus({preventScroll:true});
 }
 odlg.addEventListener('cancel',e=>{e.preventDefault();quizClose()});
@@ -587,7 +655,7 @@ if(AUTH_ON){
  });
 }
 acctBtn.onclick=()=>openAuth(me?null:'login');
-adlg.addEventListener('click',e=>{if(e.target===adlg)adlg.close()});
+adlg.addEventListener('click',e=>{if(e.target===adlg)softClose(adlg)});
 drawAcct();
 
 tabs();route();
