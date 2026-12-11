@@ -2,7 +2,7 @@
 <html lang="en-GB"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>A-level revision binder</title>
-<meta name="claude:search" content="An A-level revision website covering subjects across the AQA, OCR, Pearson Edexcel and Eduqas exam boards, with free accounts. Sign up with an email and password, then a short quiz asks your year, your subjects and your exam boards and pins them as tabs; revised ticks sync across devices. Each specification has Year 1 and Year 2 topic notes with subtopics in the sidebar, in-depth explanations, step-by-step worked examples with hideable solutions, exam tips, and practice questions that open a pop-up with the answer and full method. Styled like a ring-binder revision guide with coloured subject tabs.">
+<meta name="claude:search" content="An A-level revision website covering subjects across the AQA, OCR, Pearson Edexcel and Eduqas exam boards, with free accounts. Sign up with an email and password, then a short quiz asks your year, your subjects and your exam boards and pins them as tabs; revised ticks sync across devices. Each specification has Year 1 and Year 2 topic notes with subtopics in the sidebar, in-depth explanations, step-by-step worked examples with hideable solutions, exam tips, and practice questions that open a pop-up with the answer and full method. A back button, search and coloured subject tabs make it easy to move around.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
@@ -38,6 +38,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 </style>
 <header class="top">
  <div class="bar">
+  <button id="back" type="button" hidden aria-label="Go back">← Back</button>
   <a class="brand" href="#home">Revision binder <span>· A level</span></a>
   <label class="find"><input id="q" type="search" placeholder="Search subjects and topics…" aria-label="Search subjects and topics" autocomplete="off"></label>
   <button id="acct" type="button">Log in or sign up</button>
@@ -154,6 +155,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 </dialog>
 
 <style>
+#back{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:700;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px}#back[hidden]{display:none}
 #acct{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;flex:none}
 #acct.in{background:var(--soft);color:var(--ink)}
 .acctcta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--soft);margin:0 0 8px}
@@ -175,7 +177,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .btn:disabled{opacity:.45;cursor:default}
 .linkbtn{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;padding:6px;font-size:15px}.linkbtn.danger{color:#c0392b}
 .quiz{display:flex;flex-direction:column;max-height:92vh}
-.qhead{padding:16px 22px 0}.qdots{display:flex;gap:8px;flex-wrap:wrap}.qdots span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--mute)}.qdots span.on{background:var(--ink);color:var(--bg)}
+.qhead{padding:14px 14px 0 22px;display:flex;align-items:flex-start;gap:10px}.qhead .qdots{flex:1;padding-top:6px}.qx{flex:none;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-size:24px;line-height:1;cursor:pointer}.opts.col{flex-direction:column}.opts.col .opt{width:100%}.opt[hidden]{display:none}.qdots{display:flex;gap:8px;flex-wrap:wrap}.qdots span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--soft);color:var(--mute)}.qdots span.on{background:var(--ink);color:var(--bg)}
 .qbody{padding:6px 22px 10px;overflow-y:auto}.qbody h2{font-size:26px;margin:14px 0 10px}
 .opts{display:flex;flex-wrap:wrap;gap:8px}.opts.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr))}
 .opt{min-height:48px;padding:8px 14px;border-radius:12px;border:2px solid var(--line);background:var(--bg);cursor:pointer;text-align:left;font-weight:700;display:flex;align-items:center;gap:8px}
@@ -187,7 +189,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .qfoot .btn{color:var(--ink)}
 #toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-@media(max-width:600px){.bar{gap:8px}#acct{padding:0 12px;font-size:15px}}
+@media(max-width:600px){.bar{gap:8px}.brand{font-size:18px}.brand span,#acct .long{display:none}#acct{padding:0 14px;order:2}.find{order:3;flex:1 1 100%}}
 </style>
 <dialog id="adlg" aria-label="Account"></dialog><dialog id="odlg" aria-label="Set up your subjects"></dialog><div id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
@@ -335,12 +337,31 @@ function search(term){
     if(inT||sub||snip)hits.push({h:`#${p.id}-${i}`,c:s.col,a:`${s.name} · ${p.board}`,b:tt,snip:snip||(sub?'Subtopic: '+sub:''),score:inT?0:1})})})});
  hits.sort((a,b)=>(a.score||0)-(b.score||0));
  solo(true);document.body.style.setProperty('--c','#16181d');main.style.maxWidth='900px';
- main.innerHTML=`<h1>Search: “${esc(term)}”</h1><p class="lede">${hits.length} result${hits.length===1?'':'s'}. Searches topic and subtopic titles in every subject, plus the full notes of subjects you've opened.</p><div class="res">${hits.slice(0,100).map(h=>`<a href="${h.h}" style="border-left:5px solid ${h.c}"><small>${esc(h.a)}</small><br><strong>${esc(h.b)}</strong>${h.snip?`<br><small>${esc(h.snip)}</small>`:''}</a>`).join('')}</div>`;
+ $('#back').hidden=false;main.innerHTML=`<h1>Search: “${esc(term)}”</h1><p class="lede">${hits.length} result${hits.length===1?'':'s'}. Searches topic and subtopic titles in every subject, plus the full notes of subjects you've opened.</p><div class="res">${hits.slice(0,100).map(h=>`<a href="${h.h}" style="border-left:5px solid ${h.c}"><small>${esc(h.a)}</small><br><strong>${esc(h.b)}</strong>${h.snip?`<br><small>${esc(h.snip)}</small>`:''}</a>`).join('')}</div>`;
 }
 let st;$('#q').addEventListener('input',e=>{clearTimeout(st);const v=e.target.value.trim();st=setTimeout(()=>{if(v.length>1)search(v);else route()},200)});
 
+let lastD=0;
+function trackNav(){
+ let st=history.state;
+ if(!st||typeof st.d!=='number'){st={d:lastD+1};try{history.replaceState(st,'')}catch(e){}}
+ lastD=st.d;
+}
+function parentOf(h){
+ if(h.startsWith('subj-'))return 'home';
+ const m=h.match(/^(.+)-(\d+)$/);
+ if(m&&SPEC[m[1]])return m[1];
+ if(SPEC[h])return 'subj-'+SPEC[h].s.slug;
+ return 'home';
+}
+$('#back').onclick=()=>{
+ if($('#q').value.trim()){$('#q').value='';route();return}
+ const h=location.hash.slice(1)||'home';
+ if(lastD>1&&history.state&&history.state.d>1)history.back();else{try{history.replaceState({d:lastD},'','#'+parentOf(h))}catch(e){location.hash=parentOf(h);return}route()}
+};
 async function route(){
  const h=location.hash.slice(1)||'home';
+ $('#back').hidden=h==='home'&&!$('#q').value.trim();
  if(h.startsWith('subj-')&&SUBJ[h.slice(5)]){cur=curT=null;subject(SUBJ[h.slice(5)]);markTab(h);window.scrollTo(0,0);return}
  let m=h.match(/^(.+)-(\d+)$/);let id=m&&SPEC[m[1]]?m[1]:h,ti=m&&SPEC[m[1]]?+m[2]:null;
  const p=SPEC[id];
@@ -357,23 +378,25 @@ async function route(){
  const on=side.querySelector('a.on');if(on)on.scrollIntoView({block:'nearest'});
 }
 $('#sidebtn').onclick=()=>{const o=side.classList.toggle('open');$('#sidebtn').setAttribute('aria-expanded',o)};
-addEventListener('hashchange',()=>{$('#q').value='';route()});
+addEventListener('hashchange',()=>{$('#q').value='';trackNav();route()});
+try{if(!history.state||typeof history.state.d!=='number')history.replaceState({d:1},'')}catch(e){}lastD=1;
 
 // ---------------- accounts (Supabase) ----------------
 const CFG=window.SITE_CONFIG||{};
 const AUTH_ON=!!(CFG.supabaseUrl&&CFG.supabaseKey&&window.supabase);
-let sb=null,me=null,profile=null,syncT=null;
+let sb=null,me=null,profile=undefined,syncT=null;
 const acctBtn=$('#acct'),adlg=$('#adlg'),odlg=$('#odlg');
 const YEARS=['Year 12','Year 13','Year 11 (getting ahead)','Gap year or resitting','Teacher or tutor'];
 
 function drawAcct(){
- acctBtn.textContent=me?'My account':'Log in or sign up';
+ acctBtn.innerHTML=me?'My account':'Log in<span class="long"> or sign up</span>';
  acctBtn.classList.toggle('in',!!me);
  const hb=document.getElementById('homeacct');
  if(hb)hb.innerHTML=homeAcctHTML();
 }
 function homeAcctHTML(){
  if(!me)return `<div class="acctcta"><div><strong>Save your subjects and progress on every device.</strong><br><span>Create a free account with your email and a password.</span></div><button class="btn primary" type="button" onclick="openAuth('signup')">Sign up free</button><button class="btn" type="button" onclick="openAuth('login')">Log in</button></div>`;
+ if(profile!==undefined&&!(profile&&profile.year))return `<div class="acctcta"><div><strong>Finish setting up your account</strong><br><span>Tell us your year and subjects to pin them as tabs.</span></div><button class="btn primary" type="button" onclick="openQuiz()">Continue</button></div>`;
  return `<div class="acctcta in"><div><strong>Signed in as ${esc(me.email)}</strong>${profile&&profile.year?`<br><span>${esc(profile.year)} · ${(profile.subjects||[]).length} subjects</span>`:''}</div><button class="btn" type="button" onclick="openQuiz()">Change year and subjects</button></div>`;
 }
 window.homeAcctHTML=homeAcctHTML;
@@ -475,46 +498,63 @@ function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('on');cle
 let qz={step:0,year:'',subs:[]};
 window.openQuiz=function(){
  const pr=profile||{};
- qz={step:0,year:pr.year||'',subs:(pr.subjects||[]).map(x=>({...x})),filter:''};
+ qz={step:0,year:pr.year||'',subs:(pr.subjects||[]).map(x=>({...x}))};
  drawQuiz();if(!odlg.open)odlg.showModal();
 };
+function quizClose(){odlg.close();drawAcct();if(!(profile&&profile.year))toast('You can finish setting up any time from "My account".')}
+function setOn(btn,on){btn.classList.toggle('on',on);btn.setAttribute('aria-checked',String(on))}
 function drawQuiz(){
  const steps=['Your year','Your subjects','Your exam boards'];
- const head=`<div class="qhead"><div class="qdots">${steps.map((s,i)=>`<span class="${i<=qz.step?'on':''}">${i+1}. ${s}</span>`).join('')}</div></div>`;
- let body='',canNext=true;
+ let body='';
  if(qz.step===0){
-  body=`<h2>What year are you in?</h2><div class="opts" role="radiogroup" aria-label="Year">${YEARS.map(y=>`<button type="button" role="radio" aria-checked="${qz.year===y}" class="opt ${qz.year===y?'on':''}" data-y="${esc(y)}">${esc(y)}</button>`).join('')}</div>`;
-  canNext=!!qz.year;
+  body=`<h2 id="qt">What year are you in?</h2><div class="opts col" role="radiogroup" aria-labelledby="qt">${YEARS.map(y=>`<button type="button" role="radio" aria-checked="${qz.year===y}" class="opt ${qz.year===y?'on':''}" data-y="${esc(y)}">${esc(y)}</button>`).join('')}</div>`;
  }else if(qz.step===1){
-  const f=qz.filter.toLowerCase();
-  body=`<h2>Which subjects do you do?</h2><p class="ahint">Pick all that apply. ${qz.subs.length?`<strong>${qz.subs.length} chosen.</strong>`:''}</p>
-  <input class="subjfind" id="qf" type="search" placeholder="Find a subject…" aria-label="Find a subject" value="${esc(qz.filter)}">
-  <div class="opts grid">${CAT.cat.filter(s=>!f||s.name.toLowerCase().includes(f)).map(s=>{const on=qz.subs.some(x=>x.s===s.slug);return `<button type="button" role="checkbox" aria-checked="${on}" class="opt ${on?'on':''}" data-s="${s.slug}" style="--tc:${s.col}"><i></i>${esc(s.name)}</button>`}).join('')}</div>`;
-  canNext=qz.subs.length>0;
+  body=`<h2 id="qt">Which subjects do you do?</h2><p class="ahint" id="qcount" aria-live="polite"></p>
+  <input class="subjfind" id="qf" type="search" placeholder="Find a subject…" aria-label="Find a subject" autocomplete="off">
+  <div class="opts grid" role="group" aria-labelledby="qt">${CAT.cat.map(s=>{const on=qz.subs.some(x=>x.s===s.slug);return `<button type="button" role="checkbox" aria-checked="${on}" class="opt ${on?'on':''}" data-s="${s.slug}" data-n="${esc(s.name.toLowerCase())}" style="--tc:${s.col}"><i></i>${esc(s.name)}</button>`}).join('')}</div><p class="ahint" id="qnone" hidden>No subjects match.</p>`;
  }else{
   body=`<h2>Which exam board for each?</h2><p class="ahint">It's on your exam timetable or past papers. Not sure? Pick "Not sure yet" and change it later.</p>
-  ${qz.subs.map(x=>{const s=SUBJ[x.s];return `<fieldset class="bset"><legend>${esc(s.name)}</legend><div class="opts">${s.specs.map(p=>`<button type="button" role="radio" aria-checked="${x.b===p.id}" class="opt sm ${x.b===p.id?'on':''}" data-sub="${s.slug}" data-b="${p.id}">${esc(p.board)}${p.ready?'':' <small>(coming soon)</small>'}</button>`).join('')}<button type="button" role="radio" aria-checked="${!x.b}" class="opt sm ${!x.b?'on':''}" data-sub="${s.slug}" data-b="">Not sure yet</button></div></fieldset>`}).join('')}`;
+  ${qz.subs.map(x=>{const s=SUBJ[x.s];return `<fieldset class="bset"><legend>${esc(s.name)}</legend><div class="opts" role="radiogroup" aria-label="${esc(s.name)} exam board">${s.specs.map(p=>`<button type="button" role="radio" aria-checked="${x.b===p.id}" class="opt sm ${x.b===p.id?'on':''}" data-sub="${s.slug}" data-b="${p.id}">${esc(p.board)}${p.ready?'':' <small>(coming soon)</small>'}</button>`).join('')}<button type="button" role="radio" aria-checked="${!x.b}" class="opt sm ${!x.b?'on':''}" data-sub="${s.slug}" data-b="">Not sure yet</button></div></fieldset>`}).join('')}`;
  }
- odlg.innerHTML=`<div class="quiz">${head}<div class="qbody">${body}</div><div class="qfoot">${qz.step?'<button type="button" class="btn" id="qb">Back</button>':(profile&&profile.year?'<button type="button" class="btn" id="qc">Cancel</button>':'<span></span>')}<button type="button" class="btn primary" id="qn" ${canNext?'':'disabled'}>${qz.step<2?'Next':'Finish'}</button></div></div>`;
- odlg.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{qz.year=b.dataset.y;drawQuiz()});
- odlg.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const i=qz.subs.findIndex(x=>x.s===b.dataset.s);i>=0?qz.subs.splice(i,1):qz.subs.push({s:b.dataset.s,b:SUBJ[b.dataset.s].specs.length===1?SUBJ[b.dataset.s].specs[0].id:null});drawQuiz()});
- odlg.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{qz.subs.find(x=>x.s===b.dataset.sub).b=b.dataset.b||null;drawQuiz()});
- const qf=$('#qf');if(qf)qf.oninput=()=>{qz.filter=qf.value;drawQuiz();const g=$('#qf');g.focus();g.setSelectionRange(g.value.length,g.value.length)};
- const nb=$('#qn');nb.onclick=()=>{if(qz.step<2){qz.step++;drawQuiz();odlg.scrollTop=0}else finishQuiz()};
+ odlg.innerHTML=`<div class="quiz"><div class="qhead"><div class="qdots">${steps.map((t,i)=>`<span class="${i<=qz.step?'on':''}">${i+1}. ${t}</span>`).join('')}</div><button type="button" class="qx" id="qx" aria-label="Close">×</button></div><div class="qbody">${body}</div><div class="qfoot">${qz.step?'<button type="button" class="btn" id="qb">Back</button>':'<button type="button" class="btn" id="qc">Not now</button>'}<button type="button" class="btn primary" id="qn">${qz.step<2?'Next':'Finish'}</button></div></div>`;
+ const nb=$('#qn');
+ const refresh=()=>{
+  nb.disabled=qz.step===0?!qz.year:qz.step===1?qz.subs.length===0:false;
+  const c=$('#qcount');if(c)c.innerHTML=qz.subs.length?`<strong>${qz.subs.length} chosen.</strong> Pick all that apply.`:'Pick all that apply.';
+ };
+ odlg.querySelectorAll('[data-y]').forEach(b=>b.onclick=()=>{qz.year=b.dataset.y;odlg.querySelectorAll('[data-y]').forEach(o=>setOn(o,o===b));refresh()});
+ odlg.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{
+  const sl=b.dataset.s,i=qz.subs.findIndex(x=>x.s===sl);
+  if(i>=0)qz.subs.splice(i,1);else{const sp=SUBJ[sl].specs;qz.subs.push({s:sl,b:sp.length===1?sp[0].id:null})}
+  setOn(b,i<0);refresh();
+ });
+ odlg.querySelectorAll('[data-sub]').forEach(b=>b.onclick=()=>{qz.subs.find(x=>x.s===b.dataset.sub).b=b.dataset.b||null;b.parentElement.querySelectorAll('button').forEach(o=>setOn(o,o===b))});
+ const qf=$('#qf');if(qf)qf.oninput=()=>{const f=qf.value.trim().toLowerCase();let n=0;odlg.querySelectorAll('[data-s]').forEach(b=>{const show=!f||b.dataset.n.includes(f);b.hidden=!show;if(show)n++});$('#qnone').hidden=n>0};
+ nb.onclick=()=>{if(nb.disabled)return;if(qz.step<2){qz.step++;drawQuiz();odlg.querySelector('.qbody').scrollTop=0}else finishQuiz()};
  const bb=$('#qb');if(bb)bb.onclick=()=>{qz.step--;drawQuiz()};
- const cb=$('#qc');if(cb)cb.onclick=()=>odlg.close();
+ const cb=$('#qc');if(cb)cb.onclick=quizClose;
+ $('#qx').onclick=quizClose;
+ refresh();
+ const first=odlg.querySelector('.qbody .opt.on')||odlg.querySelector('.qbody .opt');if(first&&qz.step!==1)first.focus({preventScroll:true});
 }
-odlg.addEventListener('cancel',e=>{if(!(profile&&profile.year))e.preventDefault()});
+odlg.addEventListener('cancel',e=>{e.preventDefault();quizClose()});
+odlg.addEventListener('click',e=>{if(e.target===odlg)quizClose()});
 async function finishQuiz(){
  const nb=$('#qn');nb.disabled=true;nb.textContent='Saving…';
  const subjects=qz.subs.map(x=>({s:x.s,b:x.b||null}));
  const newPins=subjects.map(x=>x.b||'subj-'+x.s);
  const row={id:me.id,year:qz.year,subjects,pins:newPins,done,updated_at:new Date().toISOString()};
  const {error}=await sb.from('profiles').upsert(row);
- if(error){nb.disabled=false;nb.textContent='Finish';toast('Could not save: '+error.message);return}
+ if(error){
+  nb.disabled=false;nb.textContent='Finish';
+  const missing=/profiles|relation|schema cache|does not exist/i.test(error.message||'');
+  toast(missing?"Couldn't save: the site's database isn't set up yet (the profiles table is missing).":"Couldn't save your answers: "+error.message);
+  return;
+ }
  profile=row;setPins(newPins);odlg.close();drawAcct();
- location.hash=newPins[0]&&SPEC[newPins[0]]&&SPEC[newPins[0]].ready?newPins[0]:'home';
- route();toast('All set. Your subjects are pinned as tabs.');
+ const dest=newPins.find(id=>SPEC[id]&&SPEC[id].ready)||'home';
+ if(location.hash==='#'+dest)route();else location.hash=dest;
+ toast('All set. Your subjects are pinned as tabs.');
 }
 
 // ----- syncing -----
@@ -525,8 +565,8 @@ window.syncDone=function(){
 };
 async function loadProfile(){
  const {data,error}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
- if(error){toast("Couldn't load your saved subjects.");return}
- profile=data;
+ if(error){toast(/profiles|relation|schema cache|does not exist/i.test(error.message||'')?"Couldn't load your account: the site's database isn't set up yet.":"Couldn't load your saved subjects. Try refreshing.");return}
+ profile=data||null;
  if(!profile||!profile.year){drawAcct();openQuiz();return}
  const merged={...(profile.done||{}),...done};
  setDone(merged);
@@ -542,7 +582,7 @@ if(AUTH_ON){
   if(/access_token|type=recovery|error_description/.test(location.hash))history.replaceState(null,'',location.pathname+'#home');
   if(ev==='PASSWORD_RECOVERY'){amode='newpass';authForm('Choose a new password for your account.');if(!adlg.open)adlg.showModal()}
   if(me&&me.id!==was)setTimeout(loadProfile,0);
-  if(!me){profile=null}
+  if(!me){profile=undefined}
   drawAcct();
  });
 }
