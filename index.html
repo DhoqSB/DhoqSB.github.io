@@ -187,7 +187,7 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .bset{border:0;padding:0;margin:0 0 16px}.bset legend{font:700 17px Lexend,sans-serif;margin-bottom:8px}
 .qfoot{display:flex;justify-content:space-between;gap:10px;padding:14px 22px 18px;border-top:1px solid var(--line)}
 .qfoot .btn{color:var(--ink)}
-#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw}
+#toast{user-select:text;line-height:1.4;position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
 @media(max-width:600px){.bar{gap:8px}.brand{font-size:18px}.brand span,#acct .long{display:none}#acct{padding:0 14px;order:2}.find{order:3;flex:1 1 100%}}
 </style>
@@ -492,7 +492,8 @@ function confirmDel(){
  if(b.dataset.sure)return true;
  b.dataset.sure=1;b.textContent='Tap again to permanently delete your account';return false;
 }
-function toast(t){let el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),3500)}
+function showErr(what,e){const m=[e&&e.message,e&&e.code&&'code '+e.code,e&&e.hint].filter(Boolean).join(' · ');console.error(what,e);toast(what+': '+(m||'unknown error'),12000)}
+function toast(t,ms){let el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),ms||3500)}
 
 // ----- onboarding quiz -----
 let qz={step:0,year:'',subs:[]};
@@ -547,8 +548,7 @@ async function finishQuiz(){
  const {error}=await sb.from('profiles').upsert(row);
  if(error){
   nb.disabled=false;nb.textContent='Finish';
-  const missing=/profiles|relation|schema cache|does not exist/i.test(error.message||'');
-  toast(missing?"Couldn't save: the site's database isn't set up yet (the profiles table is missing).":"Couldn't save your answers: "+error.message);
+  showErr("Couldn't save your answers",error);
   return;
  }
  profile=row;setPins(newPins);odlg.close();drawAcct();
@@ -565,7 +565,7 @@ window.syncDone=function(){
 };
 async function loadProfile(){
  const {data,error}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
- if(error){toast(/profiles|relation|schema cache|does not exist/i.test(error.message||'')?"Couldn't load your account: the site's database isn't set up yet.":"Couldn't load your saved subjects. Try refreshing.");return}
+ if(error){showErr("Couldn't load your account",error);return}
  profile=data||null;
  if(!profile||!profile.year){drawAcct();openQuiz();return}
  const merged={...(profile.done||{}),...done};
