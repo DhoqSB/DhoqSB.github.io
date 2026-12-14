@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://dhoqsb.github.io/sitemap.xml
