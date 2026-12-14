@@ -236,6 +236,7 @@ dialog.closing{animation:fadeOut .18s ease forwards}
 #adlg,#odlg{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
 #odlg{width:min(720px,96vw);max-height:92vh}
 #adlg::backdrop,#odlg::backdrop{background:rgba(10,12,16,.55)}
+#adlg.forced::backdrop{background:rgba(10,12,16,.82);backdrop-filter:blur(6px)}
 .aform{display:flex;flex-direction:column;gap:12px;padding:18px 22px 22px}
 .aform label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
 .aform input{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--soft);font-size:16px;font-weight:400}
@@ -306,8 +307,8 @@ let done=LS.get('rev-done',{});
 {let ch=false;for(const k of Object.keys(done)){if(CAT.mig[k]&&!done[CAT.mig[k]]){done[CAT.mig[k]]=1;ch=true}}if(ch)LS.set('rev-done',done)}
 const save=()=>{LS.set('rev-done',done);window.syncDone&&syncDone()};
 const setDone=d=>{done=d;LS.set('rev-done',done)};
-const setPins=a=>{pins=a;LS.set('rev-pins',pins);tabs()};
-let pins=LS.get('rev-pins',['physics-ocra','cs-ocr','maths-edexcel','fmaths-edexcel']);
+const setPins=a=>{pins=a;LS.set('rev-pins2',pins);tabs()};
+let pins=LS.get('rev-pins2',[]);
 const SPEC={},SUBJ={};
 CAT.cat.forEach(s=>{SUBJ[s.slug]=s;s.specs.forEach(p=>{p.s=s;SPEC[p.id]=p})});
 const cache={};
@@ -345,7 +346,7 @@ function subject(s){
  <div class="bgrid">${s.specs.map(p=>`<div class="bcard ${p.ready?'ok':''}"><h3>${esc(p.board)}</h3><p>${p.code?'Specification '+esc(p.code):'A level'}${p.ready?` · ${p.nt} topics · ${p.nq} questions`:''}</p>${p.ready?`<div class="row"><a class="btn primary" href="#${p.id}">Open</a><button class="btn" data-pin="${p.id}">${pins.includes(p.id)?'✓ In my subjects':'Add to my subjects'}</button></div>`:'<span class="soon">Coming soon</span>'}</div>`).join('')}</div></section>`;
  main.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{togglePin(b.dataset.pin);subject(s)});
 }
-function togglePin(id){pins=pins.includes(id)?pins.filter(x=>x!==id):[...pins,id];LS.set('rev-pins',pins);tabs()}
+function togglePin(id){pins=pins.includes(id)?pins.filter(x=>x!==id):[...pins,id];LS.set('rev-pins2',pins);tabs();window.syncPins&&syncPins()}
 
 async function load(id){
  if(cache[id])return cache[id];
@@ -397,7 +398,7 @@ function openQ(i){
  $('#dp').disabled=i===0;$('#dn').disabled=i===curT.q.length-1;
  math($('#dbody'));const db=$('#dbody');db.classList.remove('swap');void db.offsetWidth;db.classList.add('swap');if(!dlg.open)dlg.showModal();$('#dbody').scrollTop=0;dlg.scrollTop=0;
 }
-const softClose=d=>{if(!d.open||d.classList.contains('closing'))return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.close();return}d.classList.add('closing');setTimeout(()=>{d.classList.remove('closing');d.close()},170)};window.softClose=softClose;
+const softClose=d=>{if(!d.open||d.classList.contains('closing')||d.classList.contains('forced'))return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.close();return}d.classList.add('closing');setTimeout(()=>{d.classList.remove('closing');d.close()},170)};window.softClose=softClose;
 $('#dx').onclick=()=>softClose(dlg);
 $('#dp').onclick=()=>qi>0&&openQ(qi-1);
 $('#dn').onclick=()=>curT&&qi<curT.q.length-1&&openQ(qi+1);
@@ -484,7 +485,9 @@ function homeAcctHTML(){
 window.homeAcctHTML=homeAcctHTML;
 
 // ----- auth dialog -----
-let amode='login';
+let amode='login',forced=false;
+function forceAuth(){forced=true;adlg.classList.add('forced');amode='signup';authForm();if(!adlg.open)adlg.showModal()}
+function unforce(){forced=false;adlg.classList.remove('forced')}
 window.openAuth=function(mode){
  if(!AUTH_ON){adlg.innerHTML=`<div class="dh"><h3>Accounts aren't switched on yet</h3><button class="ax" aria-label="Close">×</button></div><div class="db"><p>Log-ins need the site's Supabase keys adding to <code>config.js</code>. Until then everything else works, and your ticks are saved in this browser.</p></div>`;wireX();adlg.showModal();return}
  if(me){accountPanel();return}
@@ -493,8 +496,9 @@ window.openAuth=function(mode){
 function wireX(){adlg.querySelectorAll('.ax').forEach(b=>b.onclick=()=>softClose(adlg))}
 function authForm(msg,err){
  const su=amode==='signup',fp=amode==='forgot',np=amode==='newpass';
- const title=su?'Create your account':fp?'Reset your password':np?'Choose a new password':'Log in';
- adlg.innerHTML=`<div class="dh"><h3>${title}</h3><button class="ax" type="button" aria-label="Close">×</button></div>
+ const title=su?(forced?'Welcome! Create your free account':'Create your account'):fp?'Reset your password':np?'Choose a new password':(forced?'Welcome back! Log in':'Log in');
+ adlg.innerHTML=`<div class="dh"><h3>${title}</h3>${forced?'':'<button class="ax" type="button" aria-label="Close">×</button>'}</div>
+ ${forced&&!np&&!fp?'<p class="ahint" style="padding:16px 22px 0">Sign up (or log in) to use the revision binder. Your subjects and progress are saved to your account, so they follow you to any device.</p>':''}
  <form class="db aform" id="aform" novalidate>
  ${!np&&!fp?`<div class="atabs" role="tablist"><button type="button" role="tab" aria-selected="${!su}" data-m="login">Log in</button><button type="button" role="tab" aria-selected="${su}" data-m="signup">Sign up</button></div>`:''}
  ${msg?`<p class="amsg ${err?'bad':'ok'}" role="${err?'alert':'status'}">${esc(msg)}</p>`:''}
@@ -641,6 +645,7 @@ async function finishQuiz(){
 }
 
 // ----- syncing -----
+window.syncPins=function(){if(!me||!sb||!profile)return;profile.pins=pins;sb.from('profiles').update({pins,updated_at:new Date().toISOString()}).eq('id',me.id)};
 window.syncDone=function(){
  if(!me||!sb)return;
  clearTimeout(syncT);
@@ -654,7 +659,7 @@ async function loadProfile(){
  const merged={...(profile.done||{}),...done};
  setDone(merged);
  if(Object.keys(merged).length!==Object.keys(profile.done||{}).length)syncDone();
- if(profile.pins&&profile.pins.length)setPins(profile.pins);
+ setPins(Array.isArray(profile.pins)?profile.pins:[]);
  drawAcct();route();
 }
 
@@ -664,13 +669,15 @@ if(AUTH_ON){
   const was=me&&me.id;me=session?session.user:null;
   if(/access_token|type=recovery|error_description/.test(location.hash))history.replaceState(null,'',location.pathname+'#home');
   if(ev==='PASSWORD_RECOVERY'){amode='newpass';authForm('Choose a new password for your account.');if(!adlg.open)adlg.showModal()}
+  if(me){if(forced){unforce();if(adlg.open&&amode!=='newpass')adlg.close()}}
   if(me&&me.id!==was)setTimeout(loadProfile,0);
-  if(!me){profile=undefined}
+  if(!me){profile=undefined;if(ev==='SIGNED_OUT'){setPins([]);setDone({})}if(ev!=='PASSWORD_RECOVERY')setTimeout(()=>{if(!me)forceAuth()},0)}
   drawAcct();
  });
 }
 acctBtn.onclick=()=>openAuth(me?null:'login');
-adlg.addEventListener('click',e=>{if(e.target===adlg)softClose(adlg)});
+adlg.addEventListener('click',e=>{if(e.target===adlg&&!forced)softClose(adlg)});
+adlg.addEventListener('cancel',e=>{if(forced)e.preventDefault()});
 drawAcct();
 
 tabs();route();
