@@ -341,7 +341,7 @@ html.nostreak .streak{display:none!important}
 .soon{font-size:13px;color:var(--mute)}
 .note{font-size:14px;color:var(--mute);margin-top:22px;max-width:70ch}
 .pin{height:40px;padding:0 14px;border-radius:20px;border:2px solid var(--c);background:transparent;color:var(--c);font-weight:700;cursor:pointer}
-.pin.on{background:var(--c);color:#fff}
+.pin.on{background:transparent;color:var(--mute);border:1px solid var(--line)}.pin.on:hover{color:var(--ink);border-color:var(--mute)}.btn.rm{background:rgba(0,0,0,.18);color:#fff;border:1px solid rgba(255,255,255,.55)}.btn.rm:hover{background:rgba(0,0,0,.3)}
 .thbtns{display:flex;gap:8px;flex-wrap:wrap}
 
 body{margin:0}.seo{max-width:860px;margin:0 auto;padding:24px 18px 60px}.cta{display:block;margin:28px 0;padding:18px;border-radius:14px;background:var(--soft);border:1px solid var(--line);text-decoration:none;color:var(--ink);font-weight:700}.seohead{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}.seohead a{color:var(--ink);font-weight:700;text-decoration:none}.chip.spec{display:inline-block}
