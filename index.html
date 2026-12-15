@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>A-level revision binder</title>
+<title>Sixthwise · A-level revision notes, questions and tests</title><meta name="description" content="Free A-level revision notes, worked examples and practice questions for your exact exam board, with flashcards, tests and a revision planner.">
 <meta name="claude:search" content="An A-level revision website covering subjects across the AQA, OCR, Pearson Edexcel and Eduqas exam boards, with free accounts. Sign up with an email and password, then a short quiz asks your year, your subjects and your exam boards and pins them as tabs; revised ticks sync across devices. Each specification has Year 1 and Year 2 topic notes with subtopics that slide down in the sidebar, in-depth explanations, step-by-step worked examples with hideable solutions, exam tips, and practice questions that open a pop-up with the answer and full method. Smooth animations when switching tabs and topics, a back button, search and coloured subject tabs.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -39,7 +39,7 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
 <header class="top">
  <div class="bar">
   <button id="back" type="button" hidden aria-label="Go back">← Back</button>
-  <a class="brand" href="#home">Revision binder <span>· A level</span></a>
+  <a class="brand" href="#home">Sixthwise <span>· A level</span></a>
   <label class="find"><input id="q" type="search" placeholder="Search subjects and topics…" aria-label="Search subjects and topics" autocomplete="off"></label>
   <button id="acct" type="button">Log in or sign up</button>
  </div>
@@ -389,7 +389,7 @@ function home(){
  solo(true);document.body.style.setProperty('--c','#16181d');main.style.maxWidth='1240px';markTab('home');
  const mine=pins.map(id=>SPEC[id]||(SUBJ[id.slice(5)]&&{subjOnly:1,s:SUBJ[id.slice(5)]})).filter(Boolean);
  const ready=Object.values(SPEC).filter(p=>p.ready).length,all=Object.keys(SPEC).length;
- main.innerHTML=`<section class="home"><h1>Your A-level revision binder</h1>
+ main.innerHTML=`<section class="home"><h1>Sixthwise: A-level revision for your exact spec</h1>
  ${me?'<div id="homedash"></div>':''}<p class="lede">In-depth notes, step-by-step worked examples and practice questions with full solutions, for A-level subjects across AQA, OCR, Pearson Edexcel and Eduqas. Pick a subject, then your exam board. ${ready} of ${all} specifications are ready so far, and more are being added.</p><div id="homeacct">${window.homeAcctHTML?homeAcctHTML():''}</div>${me?'':'<div id="homedash"></div>'}
  ${mine.length?`<h2>My subjects</h2><div class="cards">${mine.map(p=>p.subjOnly?`<a class="card" href="#subj-${p.s.slug}" style="--tc:${p.s.col}"><small>${p.s.specs.some(x=>x.ready)?'Exam board not chosen':'Coming soon'}</small><h2>${esc(p.s.name)}</h2><p>${p.s.specs.some(x=>x.ready)?'Tap to choose your board':'Notes for this subject are being written'}</p></a>`:`<a class="card" href="#${p.id}" style="--tc:${p.s.col}"><small>${esc(p.board)}${p.code?' · '+esc(p.code):''}</small><h2>${esc(p.s.name)}</h2>${p.ready?`<div class="meter"><i style="width:${pct(p)}%"></i></div><p>${p.nt} topics · ${p.nq} questions · ${pct(p)}% revised</p>`:'<p>Coming soon</p>'}</a>`).join('')}</div>`:''}
  <h2>All subjects</h2><input class="subjfind" id="sfind" type="search" placeholder="Find a subject…" aria-label="Find a subject">
@@ -569,7 +569,7 @@ function authForm(msg,err){
  const su=amode==='signup',fp=amode==='forgot',np=amode==='newpass';
  const title=su?(forced?'Welcome! Create your free account':'Create your account'):fp?'Reset your password':np?'Choose a new password':(forced?'Welcome back! Log in':'Log in');
  adlg.innerHTML=`<div class="dh"><h3>${title}</h3>${forced?'':'<button class="ax" type="button" aria-label="Close">×</button>'}</div>
- ${forced&&!np&&!fp?'<p class="ahint" style="padding:16px 22px 0">Sign up (or log in) to use the revision binder. Your subjects and progress are saved to your account, so they follow you to any device.</p>':''}
+ ${forced&&!np&&!fp?'<p class="ahint" style="padding:16px 22px 0">Sign up (or log in) to use Sixthwise. Your subjects and progress are saved to your account, so they follow you to any device.</p>':''}
  <form class="db aform" id="aform" novalidate>
  ${!np&&!fp?`<div class="atabs" role="tablist"><button type="button" role="tab" aria-selected="${!su}" data-m="login">Log in</button><button type="button" role="tab" aria-selected="${su}" data-m="signup">Sign up</button></div>`:''}
  ${msg?`<p class="amsg ${err?'bad':'ok'}" role="${err?'alert':'status'}">${esc(msg)}</p>`:''}
