@@ -204,6 +204,8 @@ a.stat:hover{transform:translateY(-3px)}.stat b{font:700 24px Lexend,sans-serif}
 .chip.spec{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--soft);border:1px solid var(--line);color:var(--mute)}
 .qcard.locked{opacity:.55}.code{font:700 18px ui-monospace,monospace;letter-spacing:.12em}
 .pro .cmp{max-width:640px}.pbtns{margin:20px 0}
+.long textarea,.ltext{width:100%;box-sizing:border-box;font:inherit;line-height:1.55;padding:12px;border:1px solid var(--line);border-radius:10px;resize:vertical;background:var(--bg);color:inherit}.pts .chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;line-height:1.45}.pts .chk input{margin-top:4px;flex:none}.lv td{vertical-align:top}.lv td:nth-child(2){white-space:nowrap}.litems{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.litem{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;background:var(--bg)}.litem:hover{border-color:var(--c)}.litem small{display:block;color:var(--mute)}.litem b{display:block;margin:4px 0}.model{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px}.model summary{font-weight:700;cursor:pointer}.offl{padding-left:18px}.offl li{margin:4px 0}.pprio{display:grid;gap:8px 16px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.tview td.low{color:#c92a2a;font-weight:700}.trialb{margin-left:8px}
+[hidden]{display:none!important}.skip{position:absolute;left:-9999px;top:8px;z-index:300;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;border:0;font:inherit}.skip:focus{left:8px}@media(max-height:560px){header.top{position:static!important}}.notes p,.notes li{max-width:75ch}@media(hover:none){.kbd{display:none!important}}#toast.on{pointer-events:auto;cursor:pointer}@media(max-width:600px){#toast{bottom:auto;top:10px}}.fig svg{cursor:zoom-in}#figdlg{width:min(1100px,96vw);max-height:92vh;padding:0;border:0;border-radius:14px}#figdlg .fz{overflow:auto;max-height:80vh;padding:12px}#figdlg .fz svg{width:1000px;max-width:none;height:auto}#figdlg .fig{margin:0;border:0}.tools{padding-left:4px}.tools .streak{margin-left:0;margin-right:6px;order:-1}@media(max-width:600px){#homedash .dash{grid-template-columns:1fr 1fr!important;gap:8px}#homedash .stat{padding:10px 12px}#homedash .stat b{font-size:20px}}th.sortable{cursor:pointer;text-decoration:underline dotted}.planbad{margin-top:10px}
 #rdlg{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink)}#rdlg::backdrop{background:rgba(10,12,16,.55)}
 .printans{display:none}
 @media print{#sidebtn,header.top,#side,.pn,.thbtns,.tick,.ttools,.tools,#qs,.solbtn,#toast,#back,.qs p a{display:none!important}.wrap{display:block!important}main{max-width:none!important}.printans{display:block}.pq{break-inside:avoid;border-top:1px solid #ccc;padding-top:6px}.sol{display:block!important}body{background:#fff;color:#000}.tool .btn{display:none}}
@@ -369,7 +371,7 @@ const setPins=a=>{pins=a;LS.set('rev-pins2',pins);tabs()};
 let pins=LS.get('rev-pins2',[]);
 const SPEC={},SUBJ={};
 CAT.cat.forEach(s=>{SUBJ[s.slug]=s;s.specs.forEach(p=>{p.s=s;SPEC[p.id]=p})});
-const cache={};
+const cache={};window.__cache=cache;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const math=el=>{if(window.renderMathInElement)try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}};
 window.mathReady=()=>{math(main)};
@@ -388,8 +390,8 @@ function home(){
  const mine=pins.map(id=>SPEC[id]||(SUBJ[id.slice(5)]&&{subjOnly:1,s:SUBJ[id.slice(5)]})).filter(Boolean);
  const ready=Object.values(SPEC).filter(p=>p.ready).length,all=Object.keys(SPEC).length;
  main.innerHTML=`<section class="home"><h1>Your A-level revision binder</h1>
- <p class="lede">In-depth notes, step-by-step worked examples and practice questions with full solutions, for A-level subjects across AQA, OCR, Pearson Edexcel and Eduqas. Pick a subject, then your exam board. ${ready} of ${all} specifications are ready so far, and more are being added.</p><div id="homeacct">${window.homeAcctHTML?homeAcctHTML():''}</div><div id="homedash"></div>
- ${mine.length?`<h2>My subjects</h2><div class="cards">${mine.map(p=>p.subjOnly?`<a class="card" href="#subj-${p.s.slug}" style="--tc:${p.s.col}"><small>Exam board not chosen</small><h2>${esc(p.s.name)}</h2><p>Tap to choose your board</p></a>`:`<a class="card" href="#${p.id}" style="--tc:${p.s.col}"><small>${esc(p.board)}${p.code?' · '+esc(p.code):''}</small><h2>${esc(p.s.name)}</h2>${p.ready?`<div class="meter"><i style="width:${pct(p)}%"></i></div><p>${p.nt} topics · ${p.nq} questions · ${pct(p)}% revised</p>`:'<p>Coming soon</p>'}</a>`).join('')}</div>`:''}
+ ${me?'<div id="homedash"></div>':''}<p class="lede">In-depth notes, step-by-step worked examples and practice questions with full solutions, for A-level subjects across AQA, OCR, Pearson Edexcel and Eduqas. Pick a subject, then your exam board. ${ready} of ${all} specifications are ready so far, and more are being added.</p><div id="homeacct">${window.homeAcctHTML?homeAcctHTML():''}</div>${me?'':'<div id="homedash"></div>'}
+ ${mine.length?`<h2>My subjects</h2><div class="cards">${mine.map(p=>p.subjOnly?`<a class="card" href="#subj-${p.s.slug}" style="--tc:${p.s.col}"><small>${p.s.specs.some(x=>x.ready)?'Exam board not chosen':'Coming soon'}</small><h2>${esc(p.s.name)}</h2><p>${p.s.specs.some(x=>x.ready)?'Tap to choose your board':'Notes for this subject are being written'}</p></a>`:`<a class="card" href="#${p.id}" style="--tc:${p.s.col}"><small>${esc(p.board)}${p.code?' · '+esc(p.code):''}</small><h2>${esc(p.s.name)}</h2>${p.ready?`<div class="meter"><i style="width:${pct(p)}%"></i></div><p>${p.nt} topics · ${p.nq} questions · ${pct(p)}% revised</p>`:'<p>Coming soon</p>'}</a>`).join('')}</div>`:''}
  <h2>All subjects</h2><input class="subjfind" id="sfind" type="search" placeholder="Find a subject…" aria-label="Find a subject">
  <div class="sgrid" id="sgrid"></div>
  <div class="how"><strong>How to use it.</strong> Open a subject and choose your exam board. Press “Add to my subjects” to keep it as a tab at the top. Inside a topic, its subtopics drop down in the sidebar. Cover the worked solutions and try them yourself, then do the practice questions and click each one to check. “Mark as revised” ticks are saved in this browser.</div>
@@ -407,17 +409,17 @@ function subject(s){
 function togglePin(id){pins=pins.includes(id)?pins.filter(x=>x!==id):[...pins,id];LS.set('rev-pins2',pins);tabs();window.syncPins&&syncPins()}
 
 async function load(id,quiet){
- if(cache[id])return cache[id];
+ if(cache[id]){if(window.mergePro)await mergePro(id,cache[id]);return cache[id]}
  if(!quiet)main.innerHTML='<p>Loading notes…</p>';
  const r=await fetch(`data/${id}.json`);if(!r.ok)throw new Error('load');const d=await r.json();
  d.all=[];d.years.forEach(y=>y.topics.forEach(t=>{t.y=y.y;t.i=d.all.length;t.key=id+'-'+t.i;d.all.push(t)}));
- cache[id]=d;return d;
+ cache[id]=d;if(window.mergePro)await mergePro(id,d);return d;
 }
 
 function sidebar(p,d){
  side.innerHTML=`<input id="sf" type="search" placeholder="Filter topics" aria-label="Filter topics" value="${esc(filter)}">`+
  d.years.map(y=>{const ts=y.topics.filter(t=>!filter||t.t.toLowerCase().includes(filter)||t.x.toLowerCase().includes(filter));
-  return ts.length?`<h4>${esc(y.y)}</h4>`+ts.map(t=>`<a href="#${t.key}" class="${curT===t?'on':''}"><b class="${done[t.key]?'ok':''}">${done[t.key]?'✓':''}</b><span>${esc(t.t)}${t.pro&&!isPro()?' 🔒':''}</span><span class="chev" aria-hidden="true">›</span></a>`+(curT===t?`<div class="subs">${t.st.map((x,i)=>`<button type="button" data-st="s${i}">${esc(x)}</button>`).join('')}<button type="button" data-st="qs">Practice questions (${t.q.length})</button></div>`:'')).join(''):''}).join('')||'<p>No topics match.</p>';
+  return ts.length?`<h4>${esc(y.y)}</h4>`+ts.map(t=>`<a href="#${t.key}" class="${curT===t?'on':''}"><b class="${done[t.key]?'ok':''}">${done[t.key]?'✓':''}</b><span>${esc(t.t)}${t.lk?' 🔒':''}</span><span class="chev" aria-hidden="true">›</span></a>`+(curT===t?`<div class="subs">${t.st.map((x,i)=>`<button type="button" data-st="s${i}">${esc(x)}</button>`).join('')}<button type="button" data-st="qs">Practice questions (${t.q.length})</button></div>`:'')).join(''):''}).join('')||'<p>No topics match.</p>';
  side.querySelectorAll('.subs button').forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.st);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});if(innerWidth<=860){side.classList.remove('open');$('#sidebtn').setAttribute('aria-expanded','false')}}});
  const f=$('#sf');f.oninput=()=>{filter=f.value.trim().toLowerCase();sidebar(p,d);const g=$('#sf');g.focus();g.setSelectionRange(g.value.length,g.value.length)};
 }
@@ -438,12 +440,12 @@ function topic(p,d,t){
  main.innerHTML=`<article><div class="crumb"><a href="#${p.id}">${esc(p.s.name)} · ${esc(p.board)}</a> · ${esc(t.y)} · Topic ${t.i+1} of ${d.all.length}</div>
  <div class="th"><h1>${esc(t.t)}</h1><button class="tick ${done[t.key]?'ok':''}" id="tk">${done[t.key]?'✓ Revised':'Mark as revised'}</button></div>
  <div class="ttools">${t.ref?`<span class="chip spec" title="Check against your official specification">Spec: ${esc(t.ref)}</span>`:''}<button class="linkbtn" id="tpdf">⬇ PDF${isPro()?'':' (Pro)'}</button><button class="linkbtn" id="trep">⚑ Report a mistake</button></div>
- ${t.pro&&!isPro()?`<div class="notes">${t.h.split(/<h3 id="s1">/)[0]}</div>${proGateHTML('Exam-technique guides')}`:`<div class="notes">${t.h}</div>
- <section class="qs" id="qs"><h2>Practice questions</h2><p>Work each one out on paper, then click it for the answer and full method.${!isPro()&&t.q.length>FREE_Q?` The first ${FREE_Q} are free; <a href="#pro">Pro</a> unlocks all ${t.q.length}.`:''}</p>
- <div class="qgrid">${t.q.map((q,i)=>{const lk=!isPro()&&i>=FREE_Q;return `<button class="qcard${lk?' locked':''}" data-i="${i}"><span>${lk?'🔒':i+1}</span><span>${q.q}</span></button>`}).join('')}</div></section>`}
+ ${t.lk?`<div class="notes">${t.h.split(/<h3 id="s1">/)[0]}</div>${isPro()?`<p class="amsg bad">${lockMsg()}</p>`:proGateHTML('Exam-technique guides')}`:`<div class="notes">${t.h}</div>
+ <section class="qs" id="qs"><h2>Practice questions</h2><p>Work each one out on paper, then click it for the answer and full method.${t.q.some(q=>q.lk)?(isPro()?' '+lockMsg():` The first ${FREE_Q} are free; <a href="#pro">Pro</a> unlocks all ${t.q.length}.`):''}</p>
+ <div class="qgrid">${t.q.map((q,i)=>{const lk=!!q.lk;return `<button class="qcard${lk?' locked':''}" data-i="${i}"><span>${lk?'🔒':i+1}</span><span>${q.q}</span></button>`}).join('')}</div></section>`}
  <nav class="pn">${pr?`<a href="#${pr.key}"><small>← Previous</small>${esc(pr.t)}</a>`:'<span></span>'}${nx?`<a href="#${nx.key}" style="text-align:right"><small>Next →</small>${esc(nx.t)}</a>`:''}</nav></article>`;
- $('#tk').onclick=()=>{done[t.key]?delete done[t.key]:(done[t.key]=1,window.addXP&&addXP(10));save();const y=scrollY;topic(p,d,t);sidebar(p,d);scrollTo(0,y);$('#tk').classList.add('pop')};
- main.querySelectorAll('.qcard').forEach(b=>b.onclick=()=>b.classList.contains('locked')?toast(`Questions ${FREE_Q+1} onwards are part of Pro. See the Pro tab to unlock them.`,4500):openQ(+b.dataset.i));
+ $('#tk').onclick=()=>{done[t.key]?delete done[t.key]:(done[t.key]=1,window.tickXP&&tickXP(t.key));save();const y=scrollY;topic(p,d,t);sidebar(p,d);scrollTo(0,y);$('#tk').classList.add('pop')};
+ main.querySelectorAll('.qcard').forEach(b=>b.onclick=()=>b.classList.contains('locked')?toast(lockMsg(),4500):openQ(+b.dataset.i));
  $('#tpdf').onclick=()=>printTopic(t);$('#trep').onclick=()=>reportMistake(p.id,t.i,null);
  main.querySelectorAll('.solbtn').forEach(b=>b.onclick=()=>{const sol=b.nextElementSibling;const h=!sol.hidden;sol.hidden=h;b.textContent=h?'Show worked solution':'Hide worked solution';b.setAttribute('aria-expanded',String(!h))});
  if(window.spy)spy.disconnect();
@@ -453,11 +455,11 @@ function topic(p,d,t){
 }
 
 function openQ(i){
- if(!isPro()&&i>=FREE_Q){toast(`Questions ${FREE_Q+1} onwards are part of Pro.`,4500);return}
+ if(curT.q[i].lk){toast(lockMsg(),4500);return}
  qi=i;const q=curT.q[i];
  $('#dlgt').textContent=`${curT.t} · Question ${i+1} of ${curT.q.length}`;
  $('#dbody').innerHTML=`<div class="dq">${q.q}</div><button class="btn primary" id="qshow" style="margin-top:14px">Show answer</button><div id="qans" hidden><div class="lab">Answer</div><div class="da">${q.a}</div><div class="lab">How to get it</div><div class="de">${q.e}</div></div><p style="margin-top:16px"><button class="linkbtn" id="qrep">⚑ Report a mistake in this question</button></p>`;
- $('#qrep').onclick=()=>reportMistake(cur,curT.i,i);$('#qshow').onclick=()=>{$('#qans').hidden=false;$('#qshow').remove()};
+ $('#qrep').onclick=()=>reportMistake(cur,curT.i,i);$('#qshow').onclick=()=>{const a=$('#qans');a.hidden=false;$('#qshow').remove();a.setAttribute('tabindex','-1');a.focus()};
  $('#dp').disabled=i===0;$('#dn').disabled=i===curT.q.length-1;
  math($('#dbody'));const db=$('#dbody');db.classList.remove('swap');void db.offsetWidth;db.classList.add('swap');if(!dlg.open)dlg.showModal();$('#dbody').scrollTop=0;dlg.scrollTop=0;
 }
@@ -468,16 +470,20 @@ $('#dn').onclick=()=>curT&&qi<curT.q.length-1&&openQ(qi+1);
 dlg.addEventListener('click',e=>{if(e.target===dlg)softClose(dlg)});
 dlg.addEventListener('keydown',e=>{if(e.key==='ArrowRight')$('#dn').click();if(e.key==='ArrowLeft')$('#dp').click()});
 
+let SIDX=null,SIDXp=null;
 function search(term){
+ if(!SIDX&&!SIDXp)SIDXp=fetch('data/search.json').then(r=>r.json()).then(j=>{SIDX={};j.forEach(([s,i,x])=>{(SIDX[s]=SIDX[s]||[])[i]=x});const v=$('#q').value.trim();if(v.length>1&&prevKey==='search')search(v)}).catch(()=>{SIDXp=null});
  const w=term.toLowerCase();const hits=[];
  CAT.cat.forEach(s=>{if(s.name.toLowerCase().includes(w))hits.push({h:`#subj-${s.slug}`,c:s.col,a:'Subject',b:s.name,snip:''});
   s.specs.forEach(p=>{if(!p.ready)return;const d=cache[p.id];
    p.topics.forEach(([tt,st],i)=>{const inT=tt.toLowerCase().includes(w);const sub=st.find(x=>x.toLowerCase().includes(w));let snip='';
-    if(d){const x=d.all[i].x,k=x.toLowerCase().indexOf(w);if(k>=0)snip=x.slice(Math.max(0,k-60),k+100)}
+    const x=d?d.all[i].x:(SIDX&&SIDX[p.id]&&SIDX[p.id][i]);if(x){const k=x.toLowerCase().indexOf(w);if(k>=0)snip=(k>60?'…':'')+x.slice(Math.max(0,k-60),k+100)+'…'}
     if(inT||sub||snip)hits.push({h:`#${p.id}-${i}`,c:s.col,a:`${s.name} · ${p.board}`,b:tt,snip:snip||(sub?'Subtopic: '+sub:''),score:inT?0:1})})})});
- hits.sort((a,b)=>(a.score||0)-(b.score||0));
+ if(!hits.length&&w.length>3&&/'?s$/.test(w))return search(term.replace(/'?s$/i,''));
+ const mineP=h=>{const m=h.h.match(/^#(.+)-\d+$/);return m&&pins.includes(m[1])?0:1};
+ hits.sort((a,b)=>(a.score||0)-(b.score||0)||mineP(a)-mineP(b));
  solo(true);document.body.style.setProperty('--c','#16181d');main.style.maxWidth='900px';
- const firstS=prevKey!=='search';$('#back').hidden=false;prevKey='search';main.innerHTML=`<h1>Search: “${esc(term)}”</h1><p class="lede">${hits.length} result${hits.length===1?'':'s'}. Searches topic and subtopic titles in every subject, plus the full notes of subjects you've opened.</p><div class="res">${hits.slice(0,100).map(h=>`<a href="${h.h}" style="border-left:5px solid ${h.c}"><small>${esc(h.a)}</small><br><strong>${esc(h.b)}</strong>${h.snip?`<br><small>${esc(h.snip)}</small>`:''}</a>`).join('')}</div>`;if(firstS)animate();else stagger(main);
+ const firstS=prevKey!=='search';$('#back').hidden=false;prevKey='search';main.innerHTML=`<h1>Search: “${esc(term)}”</h1><p class="lede">${hits.length} result${hits.length===1?'':'s'}. ${SIDX?'Searches the full notes of every subject.':'Searching titles now; the full notes of every subject will be included in a moment.'}</p><div class="res">${hits.slice(0,100).map(h=>`<a href="${h.h}" style="border-left:5px solid ${h.c}"><small>${esc(h.a)}</small><br><strong>${esc(h.b)}</strong>${h.snip?`<br><small>${esc(h.snip)}</small>`:''}</a>`).join('')}</div>`;if(firstS)animate();else stagger(main);
 }
 let st;$('#q').addEventListener('input',e=>{clearTimeout(st);const v=e.target.value.trim();st=setTimeout(()=>{if(v.length>1)search(v);else route()},200)});
 
@@ -550,7 +556,7 @@ window.homeAcctHTML=homeAcctHTML;
 
 // ----- auth dialog -----
 let amode='login',forced=false;
-function forceAuth(){forced=true;adlg.classList.add('forced');amode='signup';authForm();if(!adlg.open)adlg.showModal()}
+function forceAuth(){if(forced&&adlg.open)return;forced=true;adlg.classList.add('forced');amode='signup';authForm();if(!adlg.open)adlg.showModal()}
 function unforce(){forced=false;adlg.classList.remove('forced')}
 window.openAuth=function(mode){
  if(!AUTH_ON){adlg.innerHTML=`<div class="dh"><h3>Accounts aren't switched on yet</h3><button class="ax" aria-label="Close">×</button></div><div class="db"><p>Log-ins need the site's Supabase keys adding to <code>config.js</code>. Until then everything else works, and your ticks are saved in this browser.</p></div>`;wireX();adlg.showModal();return}
@@ -622,6 +628,7 @@ function accountPanel(){
  adlg.innerHTML=`<div class="dh"><h3>My account</h3><button class="ax" type="button" aria-label="Close">×</button></div>
  <div class="db aform"><p>Signed in as <strong>${esc(me.email)}</strong></p>
  ${profile&&profile.year?`<p>${esc(profile.year)}<br>${(profile.subjects||[]).map(x=>{const s=SUBJ[x.s];if(!s)return'';const p=x.b&&SPEC[x.b];return esc(s.name)+(p?' ('+esc(p.board)+')':'')}).filter(Boolean).join(', ')}</p>`:''}
+ <p>Plan: <strong>${esc(window.planInfo?planInfo().t:'Free')}</strong> · <a href="#pro" onclick="this.closest('dialog').close()">${window.planInfo&&planInfo().k==='pro'?'Manage':'See Pro'}</a></p>
  <button class="btn primary wide" type="button" id="aq">Change year and subjects</button>
  <button class="btn wide" type="button" id="apw">Change password</button>
  <button class="btn wide" type="button" id="aout">Log out</button>
@@ -629,7 +636,7 @@ function accountPanel(){
  wireX();
  $('#aq').onclick=()=>{adlg.close();openQuiz()};
  $('#apw').onclick=()=>{amode='newpass';authForm()};
- $('#aout').onclick=async()=>{await sb.auth.signOut();adlg.close();toast('Logged out.')};
+ $('#aout').onclick=async()=>{$('#aout').disabled=true;if(window.flushSaves)await flushSaves();await sb.auth.signOut();adlg.close();toast('Logged out.')};
  $('#adel').onclick=async()=>{
   if(!confirmDel())return;
   const {error}=await sb.rpc('delete_me');
@@ -644,7 +651,7 @@ function confirmDel(){
  b.dataset.sure=1;b.textContent='Tap again to permanently delete your account';return false;
 }
 function showErr(what,e){const m=[e&&e.message,e&&e.code&&'code '+e.code,e&&e.hint].filter(Boolean).join(' · ');console.error(what,e);toast(what+': '+(m||'unknown error'),12000)}
-function toast(t,ms){let el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),ms||3500)}
+function toast(t,ms){let el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),ms||3500);el.onclick=()=>el.classList.remove('on')}
 
 // ----- onboarding quiz -----
 let qz={step:0,year:'',subs:[]},qdir='';
@@ -713,8 +720,9 @@ async function finishQuiz(){
 window.syncPins=function(){if(!me||!sb||!profile)return;profile.pins=pins;sb.from('profiles').update({pins,updated_at:new Date().toISOString()}).eq('id',me.id).then(r=>{if(r&&r.error)console.warn(r.error)})};
 window.syncDone=function(){
  if(!me||!sb)return;
- clearTimeout(syncT);
- syncT=setTimeout(()=>sb.from('profiles').update({done,updated_at:new Date().toISOString()}).eq('id',me.id).then(r=>{if(r&&r.error)console.warn(r.error)}),800);
+ clearTimeout(syncT);const uid=me.id,d=Object.assign({},done);
+ syncDone.run=()=>{syncDone.run=null;return sb.from('profiles').update({done:d,updated_at:new Date().toISOString()}).eq('id',uid).then(r=>{if(r&&r.error)console.warn(r.error)})};
+ syncT=setTimeout(()=>syncDone.run&&syncDone.run(),800);
 };
 async function loadProfile(){
  const {data,error}=await sb.from('profiles').select('*').eq('id',me.id).maybeSingle();
@@ -747,7 +755,7 @@ adlg.addEventListener('cancel',e=>{if(forced)e.preventDefault()});
 drawAcct();
 
 // ================= study tools, Pro, groups =================
-const FREE_Q=4,FREE_CARDS=10,NEW_PER_SESSION=15;
+const FREE_Q=4,FREE_CARDS=20,NEW_PER_SESSION=15;
 let sub=null;
 const isPro=()=>!!(sub&&['active','trialing'].includes(sub.status)&&(!sub.current_period_end||new Date(sub.current_period_end)>new Date()));
 window.isPro=isPro;
@@ -756,23 +764,35 @@ let study=Object.assign(blankStudy(),LS.get('rev-study',{}));
 const today=(d=new Date())=>d.toLocaleDateString('en-CA');
 const addDays=(iso,n)=>{const d=new Date(iso+'T12:00:00');d.setDate(d.getDate()+n);return today(d)};
 const daysBetween=(a,b)=>Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/864e5);
-const fmtDate=iso=>new Date(iso+'T12:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+const fmtDate=iso=>{const d=new Date(iso+'T12:00:00');return d.toLocaleDateString('en-GB',Object.assign({weekday:'short',day:'numeric',month:'short'},d.getFullYear()!==new Date().getFullYear()?{year:'numeric'}:{}))};
 function saveStudy(){
- LS.set('rev-study',study);
+ study.ts=Date.now();if(me)study.uid=me.id;LS.set('rev-study',study);
  if(!(me&&sb&&profile))return;
+ const uid=me.id,body={srs:study.srs,results:study.results,stats:study.stats,exam_dates:study.exam_dates,plan:study.plan};
  clearTimeout(saveStudy.t);
- saveStudy.t=setTimeout(()=>{sb.from('profiles').update({srs:study.srs,results:study.results,stats:study.stats,exam_dates:study.exam_dates,plan:study.plan,updated_at:new Date().toISOString()}).eq('id',me.id).then(r=>{if(r&&r.error)console.warn(r.error)})},900);
+ saveStudy.run=()=>{saveStudy.run=null;return sb.from('profiles').update(Object.assign(body,{updated_at:new Date().toISOString()})).eq('id',uid).then(r=>{if(r&&r.error)console.warn(r.error)})};
+ saveStudy.t=setTimeout(()=>saveStudy.run&&saveStudy.run(),900);
 }
+// Send any changes still waiting to be saved (before logging out, or when the page is hidden).
+window.flushSaves=async function(){clearTimeout(saveStudy.t);const ps=[];if(saveStudy.run)ps.push(saveStudy.run());if(window.syncDone&&syncDone.run)ps.push(syncDone.run());await Promise.all(ps)};
+addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flushSaves()});
+addEventListener('pagehide',()=>flushSaves());
 function addXP(n){
- const d=study.stats.days;d[today()]=(d[today()]||0)+n;
+ const d=study.stats.days,was=d[today()]||0;d[today()]=was+n;
+ if(was<study.stats.goal&&was+n>=study.stats.goal)setTimeout(()=>toast(`🎯 Daily goal reached: ${was+n} points today. Nice work!`,4000),400);
  const cut=addDays(today(),-120);for(const k of Object.keys(d))if(k<cut)delete d[k];
  saveStudy();drawToolsNav();
 }
 window.addXP=addXP;
+// 10 points for marking a topic revised, once per topic per day
+window.tickXP=function(key){const tk=study.stats.tk=study.stats.tk||{};if(tk[key]===today())return;tk[key]=today();for(const k of Object.keys(tk))if(tk[k]<addDays(today(),-30))delete tk[k];addXP(10)};
 function streak(){let n=0,d=today();if(!study.stats.days[d])d=addDays(d,-1);while(study.stats.days[d]){n++;d=addDays(d,-1)}return n}
-window.resetStudy=function(){study=blankStudy();sub=null;LS.set('rev-study',study);drawToolsNav()};
+window.resetStudy=function(){study=blankStudy();sub=null;LS.set('rev-study',study);for(const id in cache)if(cache[id].proMerged)delete cache[id];try{Object.keys(localStorage).filter(k=>k.startsWith('rev-pro-')||k.startsWith('rev-long')).forEach(k=>localStorage.removeItem(k))}catch(e){}drawToolsNav()};
 window.afterProfile=async function(){
  const p=profile||{};
+ if(study.uid&&study.uid!==me.id){study=blankStudy()}
+ const localNewer=study.uid===me.id&&study.ts&&p.updated_at&&study.ts>Date.parse(p.updated_at)+1500;
+ if(localNewer){study.uid=me.id;LS.set('rev-study',study);saveStudy();await refreshSub();return}
  for(const f of ['srs','results','exam_dates','plan']){if(p[f]&&Object.keys(p[f]).length)study[f]=Object.assign({},study[f],p[f])}
  if(p.stats&&Object.keys(p.stats).length){const days=Object.assign({},p.stats.days||{});for(const[k,v]of Object.entries(study.stats.days))days[k]=Math.max(days[k]||0,v);study.stats=Object.assign(blankStudy().stats,p.stats,{days})}
  LS.set('rev-study',study);
@@ -782,19 +802,36 @@ async function refreshSub(){
  if(!(me&&sb)){sub=null;drawToolsNav();return}
  const {data}=await sb.from('subscriptions').select('*').eq('user_id',me.id).maybeSingle();
  sub=data||null;drawToolsNav();
+ if(isPro()){let ch=false;for(const id in cache)if(!cache[id].proMerged){await mergePro(id,cache[id]);ch=ch||cache[id].proMerged}if(ch&&cur)route()}
 }
+function planInfo(){if(!sub)return {k:'free',t:'Free'};const end=sub.current_period_end?new Date(sub.current_period_end):null,left=end?Math.max(0,Math.ceil((end-new Date())/864e5)):null;
+ if(sub.status==='trialing'&&!sub.stripe_subscription)return isPro()?{k:'trial',t:`Pro trial · ${left} day${left===1?'':'s'} left`,left}:{k:'ended',t:'Free (your trial has ended)'};
+ return isPro()?{k:'pro',t:'Pro'+(end?` · renews or ends ${end.toLocaleDateString('en-GB')}`:'')}:{k:'lapsed',t:'Free (Pro has ended)'}}
+window.planInfo=planInfo;
+function lockMsg(){return isPro()?"This Pro content couldn't be loaded. Check your internet connection and refresh the page. If it keeps happening, use Report a mistake to tell us.":`Questions ${FREE_Q+1} onwards are part of Pro. See the Pro tab to unlock them${sub?'':', or try Pro free for 7 days'}.`}
+// Pro answers and guides live in a private Supabase storage bucket that only Pro accounts can read.
+window.mergePro=async function(id,d){
+ if(d.proMerged||!isPro()||!sb)return;
+ if(d.proTried&&Date.now()-d.proTried<30000)return;d.proTried=Date.now();
+ let p=null;
+ try{const {data,error}=await sb.storage.from('pro').download(id+'.json');if(error)throw error;const txt=await data.text();p=JSON.parse(txt);try{localStorage.setItem('rev-pro-'+id,txt)}catch(e){}}
+ catch(e){try{p=JSON.parse(localStorage.getItem('rev-pro-'+id)||'null')}catch(_){}if(!p){d.proErr=true;console.warn('Pro content not available',e);return}}
+ for(const[i,e]of Object.entries(p.topics||{})){const t=d.all[+i];if(!t)continue;if(e.h){t.h=e.h;delete t.lk}
+  if(e.q)for(const[j,a]of Object.entries(e.q)){const q=t.q[+j];if(q){Object.assign(q,a);delete q.lk}}}
+ d.long=p.long||{};d.proMerged=true;d.proErr=false;
+};
 
 // ---------- tools nav ----------
-const TOOLS=[['cards','Flashcards'],['tests','Tests'],['progress','Progress'],['planner','Planner'],['exams','Exam dates'],['groups','Groups'],['pro','Pro']];
+const TOOLS=[['cards','Flashcards'],['tests','Tests'],['long','Long answers'],['progress','Progress'],['planner','Planner'],['exams','Exam dates'],['groups','Groups'],['pro','Pro']];
 function drawToolsNav(){
  let nav=$('#tools');
  if(!nav){nav=document.createElement('nav');nav.id='tools';nav.className='tools';nav.setAttribute('aria-label','Study tools');$('#tabs').after(nav)}
  const due=dueCount(),st=streak();
- nav.innerHTML=TOOLS.map(([k,l])=>`<a href="#${k}" data-k="${k}">${l}${k==='cards'&&due?` <b class="cnt">${due}</b>`:''}${k==='pro'?(isPro()?' <b class="pro on">✓</b>':''):''}</a>`).join('')+`<span class="streak" title="Study streak">🔥 ${st} day${st===1?'':'s'}</span>`;
+ nav.innerHTML=TOOLS.map(([k,l])=>`<a href="#${k}" data-k="${k}">${l}${k==='cards'&&due?` <b class="cnt">${due}</b>`:''}${k==='pro'?(isPro()?' <b class="pro on">✓</b>':''):''}</a>`).join('')+`<span class="streak" title="Study streak" aria-label="Study streak: ${st} day${st===1?'':'s'}">🔥 ${st} day${st===1?'':'s'}</span>`;
  markTool(location.hash.slice(1));
 }
-function markTool(h){document.querySelectorAll('#tools a').forEach(a=>a.classList.toggle('on',h===a.dataset.k||(a.dataset.k==='groups'&&h.startsWith('class-'))||(a.dataset.k==='pro'&&h==='pro-success')))}
-function proGate(what){return `<div class="gate"><div class="gbadge">PRO</div><h2>${esc(what)} is part of Pro</h2><p>Pro includes every practice question, timed tests, unlimited flashcards, progress analytics, the revision planner, exam-technique guides, PDFs and offline access.</p><a class="btn primary" href="#pro">See Pro</a></div>`}
+function markTool(h){document.querySelectorAll('#tools a').forEach(a=>a.classList.toggle('on',h===a.dataset.k||(a.dataset.k==='groups'&&h.startsWith('class-'))||(a.dataset.k==='pro'&&h==='pro-success')||(a.dataset.k==='long'&&h.startsWith('long-'))))}
+function proGate(what){return `<div class="gate"><div class="gbadge">PRO</div><h2>${esc(what)} is part of Pro</h2><p>${sub?'':'Try it free for 7 days, no card needed. '}Pro includes every practice question, timed tests, unlimited flashcards, progress analytics, the revision planner, exam-technique guides, PDFs and offline access.</p><a class="btn primary" href="#pro">See Pro</a></div>`}
 function readySpecs(){return pins.filter(id=>SPEC[id]&&SPEC[id].ready)}
 async function getSpec(id){return load(id,true)}
 
@@ -814,7 +851,7 @@ async function cardsPage(){
  const sel=study.plan.deck||specs;
  main.innerHTML=`<section class="tool"><h1>Flashcards</h1><p class="lede">Spaced repetition: cards you find hard come back sooner, ones you know well come back later. A few minutes a day beats cramming.</p>
  <div class="tcard"><h3>What to study</h3><div class="opts">${specs.map(id=>`<label class="chk"><input type="checkbox" value="${id}" ${sel.includes(id)?'checked':''}> ${esc(SPEC[id].s.name)} <small>${esc(SPEC[id].board)}</small></label>`).join('')}</div>
- <div class="opts" style="margin-top:10px"><label class="chk"><input type="radio" name="scope" value="rev" ${study.plan.scope!=='all'?'checked':''}> Topics I've marked revised</label><label class="chk"><input type="radio" name="scope" value="all" ${study.plan.scope==='all'?'checked':''}> All topics</label></div>
+ <div class="opts" style="margin-top:10px"><label class="chk"><input type="radio" name="scope" value="rev" ${(study.plan.scope||(Object.keys(done).length?'rev':'all'))!=='all'?'checked':''}> Topics I've marked revised</label><label class="chk"><input type="radio" name="scope" value="all" ${(study.plan.scope||(Object.keys(done).length?'rev':'all'))==='all'?'checked':''}> All topics</label></div>
  <p class="ahint" id="dinfo">Counting cards…</p>
  <button class="btn primary" id="dstart">Start session</button>
  ${isPro()?'':`<p class="ahint">Free plan: ${FREE_CARDS} reviews a day (${left} left today). <a href="#pro">Pro</a> is unlimited.</p>`}</div></section>`;
@@ -825,31 +862,55 @@ async function cardsPage(){
  $('#dstart').onclick=async()=>{const {ids,scope}=read();study.plan.deck=ids;study.plan.scope=scope;saveStudy();c=await buildDeck(ids,scope);
   const q=[...c.due,...c.fresh.slice(0,NEW_PER_SESSION)];
   if(!q.length){toast('Nothing to review right now. Try "All topics", or mark more topics as revised.');return}
-  if(!isPro())q.splice(Math.max(0,FREE_CARDS-(study.stats.cards[today()]||0)));if(!q.length){runCard.limit=1;deck={q:[],i:0,ok:0};main.innerHTML=proGate('Unlimited flashcards');return}
-  deck={q,i:0,ok:0};runCard()};
+  if(!isPro())q.splice(Math.max(0,FREE_CARDS-(study.stats.cards[today()]||0)));if(!q.length){main.innerHTML=`<section class="tool done"><h1>That's today's free cards</h1><p class="lede">You've reviewed your ${FREE_CARDS} free flashcards for today. Come back tomorrow for more.</p></section>`+proGate('Unlimited flashcards');return}
+  deck={q,i:0,ok:0,seen:{},first:0};runCard()};
 }
 async function buildDeck(ids,scope){
  const t=today(),due=[],fresh=[];
- for(const id of ids){const d=await getSpec(id);d.all.forEach(tp=>{if(tp.pro&&!isPro())return;if(scope==='rev'&&!done[tp.key]&&!tp.q.some((_,j)=>study.srs[tp.key+'-'+j]))return;tp.q.forEach((q,j)=>{if(!isPro()&&j>=FREE_Q)return;const k=tp.key+'-'+j,s=study.srs[k];if(s){if(s.due<=t)due.push({k,tp,j})}else fresh.push({k,tp,j})})})}
+ for(const id of ids){const d=await getSpec(id);d.all.forEach(tp=>{if(tp.lk)return;if(scope==='rev'&&!done[tp.key]&&!tp.q.some((_,j)=>study.srs[tp.key+'-'+j]))return;tp.q.forEach((q,j)=>{if(q.lk)return;const k=tp.key+'-'+j,s=study.srs[k];if(s){if(s.due<=t)due.push({k,tp,j})}else fresh.push({k,tp,j})})})}
  return {due,fresh};
 }
 function runCard(){
- if(!isPro()&&(study.stats.cards[today()]||0)>=FREE_CARDS){main.innerHTML=proGate('Unlimited flashcards')+`<p style="text-align:center"><a href="#home">Back home</a></p>`;return}
- if(deck.i>=deck.q.length){main.innerHTML=`<section class="tool done"><h1>Session complete</h1><p class="lede">${deck.ok} of ${deck.q.length} remembered. See you tomorrow for the next batch.</p><a class="btn primary" href="#progress">See progress</a> <button class="btn" id="again">Back to flashcards</button></section>`;$('#again').onclick=cardsPage;return}
+ if(deck.i<deck.q.length&&!isPro()&&!deck.seen[deck.q[deck.i].k]&&(study.stats.cards[today()]||0)>=FREE_CARDS){deck.q=deck.q.slice(0,deck.i);deck.capped=1}
+ if(deck.i>=deck.q.length){const n=Object.keys(deck.seen).length;main.innerHTML=`<section class="tool done"><h1>Session complete</h1><p class="lede">${n} card${n===1?'':'s'} reviewed · ${deck.first} remembered first time. See you tomorrow for the next batch.</p><a class="btn primary" href="#progress">See progress</a> <button class="btn" id="again">Back to flashcards</button></section>${deck.capped?`<p class="ahint" style="text-align:center">That's your ${FREE_CARDS} free cards for today. <a href="#pro">Pro</a> is unlimited.</p>`:''}`;$('#again').onclick=cardsPage;$('#again').focus({preventScroll:true});return}
  const {k,tp,j}=deck.q[deck.i],q=tp.q[j],s=study.srs[k];
  main.innerHTML=`<section class="tool fc"><div class="fchead"><span>${deck.i+1} / ${deck.q.length}</span><span>${esc(tp.t)}</span></div>
- <div class="fcard" id="fcard"><div class="front">${q.q}</div><div class="back" hidden><div class="lab">Answer</div><div>${q.a}</div><details><summary>How to get it</summary>${q.e}</details></div></div>
- <div class="fcbtns" id="fcb"><button class="btn primary wide" id="show">Show answer <small>(Space)</small></button></div><p class="ahint">Keyboard: Space to show the answer, then 1 Again · 2 Hard · 3 Good · 4 Easy.</p></section>`;
+ <div class="fcard" id="fcard" title="Tap to show the answer"><div class="front">${q.q}</div><div class="back" hidden aria-live="polite"><div class="lab">Answer</div><div>${q.a}</div><details><summary>How to get it</summary>${q.e}</details></div></div>
+ <div class="fcbtns" id="fcb"><button class="btn primary wide" id="show">Show answer <small class="kbd">&nbsp;(Space)</small></button></div><p class="ahint kbd">Keyboard: Space to show the answer, then 1 Again · 2 Hard · 3 Good · 4 Easy.</p></section>`;
  math(main);
- const grade=g=>{study.srs[k]=sm2(s,g);const r=study.results[tp.key]||{c:0,n:0};r.n++;if(g>=3){r.c++;deck.ok++}r.t=today();study.results[tp.key]=r;study.stats.cards[today()]=(study.stats.cards[today()]||0)+1;for(const d of Object.keys(study.stats.cards))if(d<addDays(today(),-7))delete study.stats.cards[d];if(g<3)deck.q.push(deck.q[deck.i]);deck.i++;addXP(1);runCard()};
+ const grade=g=>{study.srs[k]=sm2(s,g);const r=study.results[tp.key]||{c:0,n:0};r.n++;if(g>=3){r.c++;deck.ok++}r.t=today();study.results[tp.key]=r;if(!deck.seen[k]){deck.seen[k]=1;if(g>=3)deck.first++;study.stats.cards[today()]=(study.stats.cards[today()]||0)+1}for(const d of Object.keys(study.stats.cards))if(d<addDays(today(),-7))delete study.stats.cards[d];if(g<3)deck.q.push(deck.q[deck.i]);deck.i++;addXP(1);runCard()};
  document.onkeydown=e=>{if(!document.contains($('#fcard'))||/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){return}if(e.key===' '&&$('#show')){e.preventDefault();$('#show').click()}const m={'1':0,'2':3,'3':4,'4':5}[e.key];const b=m!==undefined&&$(`#fcb [data-g="${m}"]`);if(b){e.preventDefault();b.click()}};
  $('#show').onclick=()=>{$('#fcard .back').hidden=false;$('#fcard').classList.add('flip');
   $('#fcb').innerHTML=[[0,'Again','bad'],[3,'Hard',''],[4,'Good','ok'],[5,'Easy','']].map(([g,l,c])=>`<button class="btn grade ${c}" data-g="${g}">${l}<small>${g===0?'now':ivl(s,g)}</small></button>`).join('');
-  $('#fcb').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>grade(+b.dataset.g));math($('#fcard'))};
+  $('#fcb').querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>grade(+b.dataset.g));math($('#fcard'));const gb=$('#fcb [data-g="4"]');gb&&gb.focus({preventScroll:true})};
+ $('#fcard').onclick=()=>{const b=$('#show');if(b)b.click()};$('#show').focus({preventScroll:true});
 }
 
 // ---------- tests and mixed quizzes ----------
 let test=null;
+// Reads a typed number. Returns {v, sf (significant figures typed), pct} or null.
+function parseNumX(s){
+ s=String(s).trim().replace(/−/g,'-').replace(/^[a-zA-Zθ]\w*\s*=\s*/,'').replace(/\s+/g,' ').replace(/^\+/,'');
+ let pct=false;if(/%$/.test(s)){pct=true;s=s.slice(0,-1).trim()}
+ const fr=s.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)$/);if(fr){const d=parseFloat(fr[2]);if(!d)return null;return {v:parseFloat(fr[1])/d,sf:99,pct}}
+ const pw=s.match(/^(-?\d+(?:\.\d+)?)\s*(?:\^|\*\*)\s*(-?\d+)$/);if(pw){const v=Math.pow(+pw[1],+pw[2]);return isFinite(v)?{v,sf:99,pct}:null}
+ s=/^-?\d+,\d{1,2}(\D|$)/.test(s)?s.replace(',','.'):s.replace(/(\d),(?=\d{3}(\D|$))/g,'$1');
+ const m=s.match(/^(-?)(\d*\.?\d+)\s*(?:(?:[x×*]\s*10\s*(?:\^|\*\*)?\s*\(?\s*([-+]?\d+)\s*\)?)|(?:e([-+]?\d+)))?(.*)$/i);
+ if(!m)return null;const rest=m[5].trim();
+ if(rest&&(!/^[a-zA-Zμ°Ω][^=]*$/.test(rest)||/^[x×]\s*\d/i.test(rest)))return null;
+ const v=parseFloat(m[1]+m[2])*Math.pow(10,+(m[3]||m[4]||0));if(!isFinite(v))return null;
+ return {v,sf:m[2].replace('.','').replace(/^0+/,'').length||1,pct};
+}
+// Marks a typed number against n=[value, half a unit in the answer's last digit, unit, significant figures].
+function markNum(raw,n){
+ const r=parseNumX(raw);if(!r)return null;const v=n[0],tol=n[1]||Math.abs(v)*0.005,need=Math.min(3,n[3]||3);
+ let u=r.v;if(r.pct&&Math.abs(v)<=1.0001)u/=100;
+ const hu=r.sf>=99?Math.abs(v)*1e-6:0.5*Math.pow(10,Math.floor(Math.log10(Math.abs(u)||1))-r.sf+1);
+ const ok=Math.abs(u-v)<=Math.max(hu,tol)*1.000001+1e-12;
+ if(ok&&r.sf<need)return {ok:false,msg:`Right value, but give it to at least ${need} significant figures.`};
+ return {ok,msg:''};
+}
+window.markNumT=markNum;
 window.parseNumT=s=>parseNum(s);function parseNum(s){
  s=String(s).trim().replace(/−/g,'-').replace(/^[a-zA-Zθ]\w*\s*=\s*/,'').replace(/\s+/g,' ');
  const fr=s.match(/^(-?\d+(?:\.\d+)?)\s*\/\s*(\d+(?:\.\d+)?)/);if(fr)return parseFloat(fr[1])/parseFloat(fr[2]);
@@ -875,7 +936,7 @@ async function testsPage(){
  $('#tspec').onchange=fillTopics;$('#ttype').onchange=()=>{$('#ttopicw').hidden=$('#ttype').value!=='topic'};await fillTopics();
  $('#tgo').onclick=async()=>{
   const id=$('#tspec').value,type=$('#ttype').value,n=+$('#tn').value,d=await getSpec(id);
-  let pool=[];const add=tp=>tp.q.forEach((q,j)=>pool.push({tp,j}));
+  let pool=[];const add=tp=>tp.q.forEach((q,j)=>{if(!q.lk)pool.push({tp,j})});
   const usable=d.all.filter(t=>t.q.length&&!t.pro);
   if(type==='topic')add(d.all[+$('#ttopic').value]);
   else if(type==='rev'){usable.filter(t=>done[t.key]).forEach(add);if(!pool.length){toast("You haven't marked any topics as revised in this subject yet.");return}}
@@ -902,8 +963,8 @@ function runTest(){
  const show=html=>{const fb=$('#tfb');fb.hidden=false;fb.innerHTML=html+`<div class="lab">Model answer</div><div>${q.a}</div><details open><summary>How to get it</summary>${q.e}</details>`;math(fb)};
  const next=()=>`<button class="btn primary" id="tnext">${test.i+1<test.qs.length?'Next question':'Finish'}</button>`;
  const wire=()=>{const b=$('#tnext');if(b)b.onclick=()=>{test.i++;runTest()};b&&b.focus()};
- if(auto){const go=()=>{const v=parseNum($('#tans').value);if(v===null){toast('Type a number, e.g. 0.25 or 3.2 x 10^-4');return}const ok=Math.abs(v-q.n[0])<=q.n[1];test.marks[test.i]=ok?1:0;test.ans[test.i]=$('#tans').value;$('#tcheck').remove();$('#tans').disabled=true;show(`<p class="verdict ${ok?'ok':'bad'}">${ok?'✓ Correct':'✗ Not quite'}</p>`);$('#tfb').insertAdjacentHTML('beforeend',next());wire()};
-  $('#tcheck').onclick=go;$('#tans').onkeydown=e=>{if(e.key==='Enter')go()};$('#tans').focus()}
+ if(auto){const go=()=>{const mk=markNum($('#tans').value,q.n);if(!mk){toast('Type a number, e.g. 0.25, 3/4 or 3.2 x 10^-4');return}const ok=mk.ok;test.marks[test.i]=ok?1:0;test.ans[test.i]=$('#tans').value;$('#tcheck').remove();$('#tans').disabled=true;show(`<p class="verdict ${ok?'ok':'bad'}">${ok?'✓ Correct':'✗ Not quite'}${mk.msg?' · '+esc(mk.msg):''}</p>`);$('#tfb').insertAdjacentHTML('beforeend',next());wire()};
+  $('#tcheck').onclick=go;$('#tans').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.stopPropagation();if(!$('#tans').disabled)go()}};$('#tans').focus()}
  else $('#treveal').onclick=()=>{$('#treveal').remove();show('');$('#tfb').insertAdjacentHTML('beforeend',`<div class="selfm"><span>How did you do?</span><button class="btn ok" data-m="1">✓ Got it</button><button class="btn bad" data-m="0">✗ Not quite</button></div>`);$('#tfb').querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{test.marks[test.i]=+b.dataset.m;test.i++;runTest()})};
  $('#tend').onclick=()=>finishTest();
 }
@@ -915,7 +976,7 @@ function finishTest(){
  const secs=Math.round((Date.now()-test.start)/1000);
  main.innerHTML=`<section class="tool"><h1>${n?`${s} / ${n}`:'Test ended'}</h1><p class="lede">${esc(test.title)}${n?` · ${Math.round(100*s/n)}%`:''} · ${Math.floor(secs/60)} min ${secs%60} s</p>
  <div class="tcard"><table class="tbl"><tr><th>#</th><th>Topic</th><th>Result</th></tr>${answered.map((x,i)=>`<tr><td>${i+1}</td><td><a href="#${x.tp.key}">${esc(x.tp.t)}</a></td><td>${x.m===1?'✓':x.m===0?'✗':'—'}</td></tr>`).join('')}</table>
- <h3>Review</h3>${answered.map((x,i)=>{const q=x.tp.q[x.j];return `<details class="rev"><summary>${i+1}. ${x.m===1?'✓':x.m===0?'✗':'—'} ${esc(x.tp.t)}</summary><div class="tq">${q.q}</div>${test.ans[i]!==undefined?`<p><strong>Your answer:</strong> ${esc(test.ans[i])}</p>`:''}<div class="lab">Model answer</div><div>${q.a}</div><div class="lab">How to get it</div><div>${q.e}</div></details>`}).join('')}
+ <h3>Review</h3>${answered.map((x,i)=>{const q=x.tp.q[x.j];return `<details class="rev"><summary>${i+1}. ${x.m===1?'✓':x.m===0?'✗':'—'} ${esc(x.tp.t)} · Q${x.j+1}: ${esc(q.q.replace(/<[^>]+>/g,'').replace(/\$/g,'').slice(0,70))}…</summary><div class="tq">${q.q}</div>${test.ans[i]!==undefined?`<p><strong>Your answer:</strong> ${esc(test.ans[i])}</p>`:''}<div class="lab">Model answer</div><div>${q.a}</div><div class="lab">How to get it</div><div>${q.e}</div></details>`}).join('')}
  <button class="btn" id="tmiss">Add the ones I missed to flashcards</button> <a class="btn primary" href="#progress">See progress</a> <button class="btn" id="tnew">New test</button></div></section>`;
  $('#tmiss').onclick=()=>{let c=0;answered.forEach(x=>{if(x.m!==1){const k=x.tp.key+'-'+x.j;study.srs[k]=Object.assign({e:2.3,i:0,r:0},study.srs[k]||{},{due:today()});c++}});saveStudy();drawToolsNav();toast(c?`${c} card${c===1?'':'s'} added to today's flashcards.`:'Nothing missed. Nice!')};
  $('#tnew').onclick=()=>{test=null;testsPage()};math(main);
@@ -934,9 +995,11 @@ async function progressPage(){
   const tried=rows.filter(r=>r.acc!==null),avg=tried.length?Math.round(100*tried.reduce((a,r)=>a+r.acc,0)/tried.length):null;
   const next=rows.filter(r=>r.acc!==null&&r.acc<0.7).sort((a,b)=>a.acc-b.acc).concat(rows.filter(r=>r.acc===null&&!done[r.t.key])).slice(0,5);
   body+=`<div class="tcard"><h3 style="color:${p.s.col}">${esc(p.s.name)} <small>${esc(p.board)}</small></h3>
-  <p class="ahint">${pct(p)}% of topics marked revised · ${tried.length} topics practised${avg!==null?` · average ${avg}%`:''}</p>
+  <p class="ahint">${pct(p)}% of topics marked revised · ${tried.length} topic${tried.length===1?'':'s'} practised${avg!==null?` · average ${avg}%`:''}</p>
   ${next.length?`<p><strong>Revise next:</strong></p><ol class="nextl">${next.map(r=>`<li><a href="#${r.t.key}">${esc(r.t.t)}</a> <small>${r.acc===null?'not practised yet':Math.round(100*r.acc)+'%'}</small></li>`).join('')}</ol>`:''}
   <div class="bars">${rows.map(r=>`<a class="tbar" href="#${r.t.key}" title="${esc(r.t.t)}"><span class="bt">${esc(r.t.t)}</span><span class="bm"><i class="${r.acc===null?'na':r.acc<0.6?'weak':r.acc<0.85?'ok':'strong'}" style="width:${r.acc===null?0:Math.max(4,100*r.acc)}%"></i></span><span class="bv">${r.acc===null?'—':Math.round(100*r.acc)+'%'}${done[r.t.key]?' ✓':''}</span></a>`).join('')}</div></div>`}
+ const lg=study.stats.long||{},lk=Object.keys(lg);
+ if(lk.length){let L=[];try{L=await longData()}catch(e){}const row=id=>{const it=L.find(x=>x.id===id);return it?`<li><a href="#long-${id}">${esc(it.title)}</a> <small>best ${lg[id].best}/${it.marks} · ${lg[id].n} attempt${lg[id].n===1?'':'s'}</small></li>`:''};body+=`<div class="tcard"><h3>Long answers</h3><ul>${lk.map(row).join('')}</ul></div>`}
  main.innerHTML=`<section class="tool"><h1>Progress</h1><p class="lede">Your accuracy on each topic, from tests and flashcards. Red topics need work; the "revise next" list is the quickest way to raise your grade.</p>${top}${body||'<p>Pin some subjects to see topic-by-topic analytics.</p>'}</section>`;
  $('#goal').onchange=e=>{study.stats.goal=+e.target.value;saveStudy();progressPage()};
 }
@@ -946,7 +1009,7 @@ function examsPage(){
  const specs=pins.filter(id=>SPEC[id]);
  main.innerHTML=`<section class="tool"><h1>Exam dates</h1><p class="lede">Enter the date of your <strong>first paper</strong> in each subject, from your school's exam timetable. The countdown and the revision planner use these.</p>
  ${specs.length?`<div class="tcard">${specs.map(id=>`<label class="fl">${esc(SPEC[id].s.name)} <small>${esc(SPEC[id].board)}</small><input type="date" data-id="${id}" value="${study.exam_dates[id]||''}" min="${today()}"></label>`).join('')}<button class="btn primary" id="esave">Save dates</button></div>`:'<p>Pin your subjects first, then come back here.</p>'}</section>`;
- const b=$('#esave');if(b)b.onclick=()=>{const bad=[...main.querySelectorAll('input[type=date]')].find(i=>i.value&&i.value<today());if(bad){toast('That date is in the past. Check the year.');bad.focus();return}
+ const b=$('#esave');if(b)b.onclick=()=>{const bad=[...main.querySelectorAll('input[type=date]')].find(i=>i.value&&i.value<today());if(bad){toast('That date is in the past. Check the year.');bad.focus();return}const far=[...main.querySelectorAll('input[type=date]')].find(i=>i.value&&i.value>addDays(today(),1100));if(far){toast('That date is more than 3 years away. Check the year.');far.focus();return}
  main.querySelectorAll('input[type=date]').forEach(i=>{if(i.value)study.exam_dates[i.dataset.id]=i.value;else delete study.exam_dates[i.dataset.id]});saveStudy();toast('Exam dates saved.');location.hash='home'};
 }
 function nextExam(){const t=today();return Object.entries(study.exam_dates).filter(([id,d])=>d>=t&&SPEC[id]).sort((a,b)=>a[1]<b[1]?-1:1)[0]}
@@ -957,7 +1020,7 @@ window.drawDash=function(){
  <a class="stat" href="#exams">${ne?`<b>${daysBetween(today(),ne[1])} days</b><span>until ${esc(SPEC[ne[0]].s.name)} (${fmtDate(ne[1])})</span>`:'<b>📅</b><span>Add your exam dates for a countdown</span>'}</a>
  <a class="stat" href="#progress"><b>🔥 ${streak()}</b><span>day streak · ${pts}/${study.stats.goal} points today</span><div class="meter"><i style="width:${Math.min(100,100*pts/study.stats.goal)}%"></i></div></a>
  <a class="stat" href="#cards"><b>${due}</b><span>flashcard${due===1?'':'s'} due today</span></a>
- <a class="stat" href="#${isPro()?'tests':'pro'}"><b>${isPro()?'📝':'⭐'}</b><span>${isPro()?'Take a timed test':'Unlock Pro: tests, analytics, planner'}</span></a></div>`;
+ <a class="stat" href="#${isPro()?'tests':'pro'}"><b>${isPro()?'📝':'⭐'}</b><span>${planInfo().k==='trial'?`Pro trial: ${planInfo().left} day${planInfo().left===1?'':'s'} left. Take a test`:isPro()?'Take a timed test':sub?'Unlock Pro: tests, analytics, planner':'Try Pro free for 7 days'}</span></a></div>`;
 };
 
 // ---------- revision planner ----------
@@ -969,26 +1032,38 @@ async function plannerPage(){
  <div class="tcard"><h3>When can you revise?</h3><div class="opts">${[1,2,3,4,5,6,0].map(d=>`<label class="chk"><input type="checkbox" class="pd" value="${d}" ${pl.days.includes(d)?'checked':''}> ${dn[d]}</label>`).join('')}</div>
  <label class="fl" style="max-width:260px">Sessions per study day (about 45 minutes each)<select id="pper">${[1,2,3,4].map(n=>`<option ${n===pl.per?'selected':''}>${n}</option>`).join('')}</select></label>
  ${missing.length?`<p class="amsg bad">No upcoming exam date for ${missing.map(id=>esc(SPEC[id].s.name)).join(', ')}. <a href="#exams">Add exam dates</a> so the planner can include ${missing.length===1?'it':'them'}.</p>`:''}
- <button class="btn" id="pprint">Print timetable</button></div>`;
+ <h3 style="margin-top:18px">Priorities</h3><p class="ahint">Give a subject you find harder more sessions, or one you're confident in fewer.</p>
+ <div class="pprio">${specs.map(id=>{const v=(pl.prio||{})[id]??1;return `<label class="fl">${esc(SPEC[id].s.name)} <small>${esc(SPEC[id].board)}</small><select class="pp" data-id="${id}">${[[2,'High: twice as often'],[1,'Normal'],[0.5,'Low: half as often']].map(([n,l])=>`<option value="${n}" ${n==v?'selected':''}>${l}</option>`).join('')}</select></label>`}).join('')}</div>
+ <h3 style="margin-top:18px">Days off</h3><p class="ahint">Holidays, trips or busy weeks: nothing is planned on these days and the rest of the plan moves around them.</p>
+ <div class="row2"><input type="date" id="offa" min="${today()}" aria-label="First day off"><span style="align-self:center">to</span><input type="date" id="offb" min="${today()}" aria-label="Last day off"><button class="btn" id="offadd">Add days off</button></div>
+ ${(pl.off||[]).length?`<ul class="offl">${pl.off.map((r,i)=>`<li>${fmtDate(r[0])}${r[1]!==r[0]?' to '+fmtDate(r[1]):''} <button class="linkbtn danger" data-off="${i}">Remove</button></li>`).join('')}</ul>`:''}
+ <p style="margin-top:14px"><button class="btn" id="pprint">Print timetable</button></p></div>`;
  const plan=await buildPlan(specs.filter(id=>!missing.includes(id)));
  if(!plan.length)html+=`<p>Add your exam dates and choose at least one study day to see your timetable.</p>`;
- else{let wk='';html+='<div class="plan">';plan.slice(0,42).forEach(day=>{html+=`<div class="pday"><h4>${fmtDate(day.d)}</h4>${day.s.map(x=>`<a href="#${x.key}" style="border-left:4px solid ${x.col}" class="${done[x.key]?'dn':''}"><small>${esc(x.subj)}${x.kind?' · '+x.kind:''}</small>${esc(x.t)}</a>`).join('')}</div>`});html+='</div>';if(plan.length>42)html+=`<p class="ahint">Showing the next ${42} study days of ${plan.length}.</p>`}
+ else{const none=specs.filter(id=>!missing.includes(id)&&!plan.some(dy=>dy.s.some(x=>x.key.startsWith(id+'-'))));if(none.length)html+=`<p class="amsg bad planbad">No sessions fit before the ${none.map(id=>esc(SPEC[id].s.name)).join(' and ')} exam. Tick more study days or add more sessions per day.</p>`;
+  const lim=plannerPage.all?400:42;let wk='';html+='<div class="plan">';plan.slice(0,lim).forEach(day=>{html+=`<div class="pday"><h4>${fmtDate(day.d)}</h4>${day.s.map(x=>`<a href="#${x.key}" style="border-left:4px solid ${x.col}" class="${done[x.key]?'dn':''}"><small>${esc(x.subj)}${x.kind?' · '+x.kind:''}</small>${esc(x.t)}</a>`).join('')}</div>`});html+='</div>';if(plan.length>lim)html+=`<p class="ahint">Showing the next ${lim} study days of ${plan.length}. <button class="linkbtn" id="pall">Show all</button></p>`}
  main.innerHTML=html+'</section>';
  main.querySelectorAll('.pd').forEach(c=>c.onchange=()=>{pl.days=[...main.querySelectorAll('.pd:checked')].map(i=>+i.value);saveStudy();plannerPage()});
  $('#pper').onchange=e=>{pl.per=+e.target.value;saveStudy();plannerPage()};
- $('#pprint').onclick=()=>window.print();
+ $('#pprint').onclick=()=>window.print();const pa=$('#pall');if(pa)pa.onclick=()=>{plannerPage.all=1;plannerPage()};
+ main.querySelectorAll('.pp').forEach(sel=>sel.onchange=()=>{pl.prio=Object.assign({},pl.prio,{[sel.dataset.id]:+sel.value});saveStudy();plannerPage()});
+ $('#offadd').onclick=()=>{const a=$('#offa').value,b=$('#offb').value||a;if(!a){toast('Choose the first day off.');return}if(b<a){toast('The last day off must be on or after the first.');return}if(a<today()){toast("Days off can't be in the past.");return}pl.off=[...(pl.off||[]),[a,b]].sort((x,y)=>x[0]<y[0]?-1:1);saveStudy();toast('Days off added. Your plan has been rebuilt around them.');plannerPage()};
+ main.querySelectorAll('[data-off]').forEach(b=>b.onclick=()=>{pl.off.splice(+b.dataset.off,1);saveStudy();plannerPage()});
 }
 async function buildPlan(specs){
  const pl=study.plan;if(!specs.length||!pl.days.length)return [];
  const q={};
- for(const id of specs){const d=await getSpec(id);const tps=d.all.filter(t=>!t.pro&&t.q.length);
+ for(const id of specs){const d=await getSpec(id);const tps=d.all.filter(t=>!t.pro&&t.q.length&&!/exam guide|exam technique/i.test(t.t));
   const score=t=>{const r=study.results[t.key];if(!done[t.key])return r&&r.n?r.c/r.n-1:-0.5;return r&&r.n?r.c/r.n:0.6};
   q[id]={list:tps.slice().sort((a,b)=>score(a)-score(b)),i:0,col:SPEC[id].s.col,name:SPEC[id].s.name,exam:study.exam_dates[id]}}
- const last=specs.map(id=>q[id].exam).sort().pop(),out=[];let rr=0;
+ const last=specs.map(id=>q[id].exam).sort().pop(),out=[];
+ pl.off=(pl.off||[]).filter(r=>r[1]>=today());const off=d=>pl.off.some(([a,b])=>d>=a&&d<=b);
+ const avg=specs.reduce((a,id)=>a+q[id].list.length,0)/specs.length;
+ const w=(id,d)=>{const p=pl.prio&&pl.prio[id]!=null?+pl.prio[id]:1;return p*(q[id].list.length/avg)*(daysBetween(d,q[id].exam)<=7?2:1)},cred={};
  for(let d=today();d<last&&out.length<400;d=addDays(d,1)){
-  if(!pl.days.includes(new Date(d+'T12:00:00').getDay()))continue;
+  if(!pl.days.includes(new Date(d+'T12:00:00').getDay())||off(d))continue;
   const live=specs.filter(id=>q[id].exam>d);if(!live.length)break;
-  const s=[];for(let k=0;k<pl.per;k++){const id=live.sort((a,b)=>q[a].exam<q[b].exam?-1:1)[(rr++)%live.length],Q=q[id];
+  const s=[];for(let k=0;k<pl.per;k++){live.forEach(id=>cred[id]=(cred[id]||0)+w(id,d));const id=live.reduce((b,x)=>cred[x]>cred[b]+1e-9||(Math.abs(cred[x]-cred[b])<1e-9&&q[x].exam<q[b].exam)?x:b);cred[id]-=live.reduce((a,x)=>a+w(x,d),0);const Q=q[id];
    const left=daysBetween(d,Q.exam);const t=Q.list[Q.i%Q.list.length];Q.i++;
    s.push({key:t.key,t:t.t,subj:Q.name,col:Q.col,kind:left<=7?'final review':Q.i>Q.list.length?'second pass':''})}
   out.push({d,s})}
@@ -998,15 +1073,16 @@ async function buildPlan(specs){
 // ---------- Pro page and Stripe checkout ----------
 function proPage(success){
  const pro=isPro(),price=CFG.priceLabel||'£4 a month',pay=CFG.paymentLink,portal=CFG.portalLink;
- const rows=[['Full notes and worked examples',1,1],['Practice questions with full solutions',`First ${FREE_Q} per topic`,'All of them'],['Progress ticks, search, streaks, exam countdown',1,1],['Study groups and leaderboards',1,1],['Flashcards with spaced repetition',`${FREE_CARDS} a day`,'Unlimited'],['Timed topic tests and mixed quizzes',0,1],['Weak-topic analytics',0,1],['Personal revision planner',0,1],['Exam-technique guides with model answers',0,1],['Download notes as PDF',0,1],['Save subjects for offline use',0,1],['Teacher class dashboard',0,1]];
+ const rows=[['Full notes and worked examples',1,1],['Practice questions with full solutions',`First ${FREE_Q} per topic`,'All of them'],['Progress ticks, search, streaks, exam countdown',1,1],['Study groups and leaderboards',1,1],['Flashcards with spaced repetition',`${FREE_CARDS} a day`,'Unlimited'],['Timed topic tests and mixed quizzes',0,1],['Weak-topic analytics',0,1],['Personal revision planner',0,1],['Exam-technique guides with model answers',0,1],['Essay and 6-mark practice with mark schemes','1 per subject','All of them'],['Download notes as PDF',0,1],['Save subjects for offline use',0,1],['Teacher class dashboard',0,1]];
  const cell=v=>v===1?'✓':v===0?'—':esc(v);
  main.innerHTML=`<section class="tool pro"><div class="gbadge">PRO</div><h1>${pro?"You're on Pro":'Revise smarter with Pro'}</h1>
  ${success&&!pro?`<p class="amsg ok" id="psucc">Payment received. Switching on Pro for your account… this can take a few seconds.</p>`:''}
- <p class="lede">${pro?`Thanks for supporting the site.${sub&&sub.current_period_end?` Your plan renews or ends on ${new Date(sub.current_period_end).toLocaleDateString('en-GB')}.`:''}`:`Everything in the free plan, plus the tools that turn notes into marks. ${esc(price)}, cancel any time.`}</p>
+ <p class="lede">${pro?(sub&&sub.status==='trialing'&&!sub.stripe_subscription?`You're on a free trial until ${new Date(sub.current_period_end).toLocaleDateString('en-GB')}. Upgrade any time to keep Pro afterwards.`:`Thanks for supporting the site.${sub&&sub.current_period_end?` Your plan renews or ends on ${new Date(sub.current_period_end).toLocaleDateString('en-GB')}.`:''}`):`Everything in the free plan, plus the tools that turn notes into marks. ${esc(price)}, cancel any time.`}</p>
  <table class="tbl cmp"><tr><th></th><th>Free</th><th>Pro</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${cell(r[1])}</td><td>${cell(r[2])}</td></tr>`).join('')}</table>
- <div class="pbtns">${pro?(portal?`<a class="btn" href="${esc(portal)}" target="_blank" rel="noopener">Manage or cancel subscription</a>`:''):(pay?`<button class="btn primary big" id="pbuy">Upgrade to Pro · ${esc(price)}</button>`:'<p class="amsg">Payments aren\'t switched on yet. Check back soon!</p>')}</div>
+ <div class="pbtns">${!sub?`<button class="btn primary big" id="ptrial">Try Pro free for 7 days</button><p class="ahint">No card needed. Nothing is charged, and it ends by itself after 7 days.</p>`:''}${pro&&sub&&sub.status==='trialing'&&!sub.stripe_subscription&&pay?`<button class="btn primary big" id="pbuy">Upgrade to Pro · ${esc(price)}</button><p class="ahint">Upgrading ends your free trial straight away: your first paid month starts today. To use the rest of your trial first, upgrade on its last day.</p>`:pro?(portal&&sub&&sub.stripe_subscription?`<a class="btn" href="${esc(portal)}" target="_blank" rel="noopener">Manage or cancel subscription</a>`:''):(pay?`<button class="btn primary big" id="pbuy">Upgrade to Pro · ${esc(price)}</button>`:'<p class="amsg">Payments aren\'t switched on yet. Check back soon!</p>')}</div>
  ${!pro&&pay&&/test_/.test(pay)?`<p class="ahint">⚠ Test mode: no real money is taken. Use card number 4242 4242 4242 4242, any future expiry date and any 3-digit CVC.</p>`:''}
  <p class="ahint">Payments are handled securely by Stripe; this site never sees your card details.</p></section>`;
+ const tb=$('#ptrial');if(tb)tb.onclick=async()=>{if(!me){openAuth('signup');return}tb.disabled=true;const {error}=await sb.rpc('start_trial');if(error){tb.disabled=false;showErr("Couldn't start the trial",error);return}await refreshSub();toast('Your 7-day Pro trial has started. Enjoy!',5000);proPage(false)};
  const b=$('#pbuy');if(b)b.onclick=()=>{if(!me){openAuth('login');return}const u=new URL(pay);u.searchParams.set('client_reference_id',me.id);if(me.email)u.searchParams.set('prefilled_email',me.email);location.href=u.toString()};
  if(success&&!pro){let n=0;const poll=async()=>{await refreshSub();if(isPro()){toast('Pro is on. Enjoy!');proPage(false);return}if(++n<15)setTimeout(poll,2000);else{const el=$('#psucc');if(el)el.textContent="We haven't received confirmation from Stripe yet. Refresh in a minute; if Pro still isn't on, use \"Report a mistake\" on any page to tell us."}};poll()}
 }
@@ -1017,13 +1093,17 @@ async function groupsPage(){
  const name=profile&&profile.display_name;
  main.innerHTML=`<section class="tool"><h1>Study groups</h1><p class="lede">Revise with friends: join a group with its code and see who's earned the most points this week. Teachers can create a class to follow their students' progress.</p>
  <div class="tcard"><h3>Your name in groups</h3><p class="ahint">Shown to people in your groups. Use your first name or a nickname, not your full name.</p><div class="row2"><input id="gname" maxlength="30" value="${esc(name||'')}" placeholder="e.g. Sam P"><button class="btn" id="gnsave">Save</button></div></div>
- <div class="tcard row2c"><div><h3>Join a group or class</h3><div class="row2"><input id="gcode" maxlength="6" placeholder="6-letter code" style="text-transform:uppercase"><button class="btn primary" id="gjoin">Join</button></div></div>
+ <div class="tcard row2c"><div><h3>Join a group or class</h3><div class="row2"><input id="gcode" maxlength="6" placeholder="6-letter code" style="text-transform:uppercase"><button class="btn primary" id="gjoin">Join</button></div><div id="gconf"></div></div>
  <div><h3>Create one</h3><div class="row2"><input id="gnew" maxlength="60" placeholder="Group name"><select id="gkind"><option value="group">Study group</option><option value="class">Class (teachers, Pro)</option></select><button class="btn" id="gmake">Create</button></div></div></div>
  <div id="glist"><p>Loading your groups…</p></div></section>`;
  $('#gnsave').onclick=async()=>{const v=$('#gname').value.trim();if(v.length<2){toast('Enter at least 2 characters.');return}const {error}=await sb.from('profiles').update({display_name:v}).eq('id',me.id);if(error){showErr("Couldn't save your name",error);return}profile.display_name=v;toast('Name saved.')};
  const needName=()=>{if(!(profile&&profile.display_name)){toast('Save your name in groups first.');$('#gname').focus();return true}};
  $('#gjoin').onclick=async()=>{if(needName())return;const c=$('#gcode').value.trim().toUpperCase();if(c.length!==6){toast('Codes are 6 characters.');return}
-  const {data,error}=await sb.rpc('join_group',{gcode:c});if(error){showErr("Couldn't join",error);return}const g=Array.isArray(data)?data[0]:data;toast(g&&g.kind==='class'?`Joined ${g.name}. Your teacher can now see your progress.`:`Joined ${g?g.name:'the group'}.`);groupsPage()};
+  const pv=await sb.rpc('group_preview',{gcode:c});if(pv.error){showErr("Couldn't find that code",pv.error);return}const gp=Array.isArray(pv.data)?pv.data[0]:pv.data;if(!gp){toast('No group has that code.');return}
+  if(gp.is_owner){toast("That's your own "+(gp.kind==='class'?'class':'group')+": you're already in it.");return}
+  const cls=gp.kind==='class';$('#gconf').innerHTML=`<div class="amsg" style="margin-top:12px"><p><strong>${cls?'Join the class':'Join the study group'} “${esc(gp.name)}”</strong>, ${cls?'run by':'created by'} <strong>${esc(gp.owner_name)}</strong> · ${gp.members} member${gp.members===1?'':'s'}.</p><p>${cls?`${esc(gp.owner_name)} will see your name in groups, which topics you've ticked as revised, your points this week, when you were last active and your practice scores, topic by topic. They won't see your email address or anything you write in Long answers.`:"Members see each other's name in groups and points this week."} Check this is the right ${cls?'teacher':'group'} before joining.</p><button class="btn primary" id="gyes">Join</button> <button class="btn" id="gno">Cancel</button></div>`;
+  $('#gno').onclick=()=>{$('#gconf').innerHTML=''};$('#gyes').onclick=async()=>{$('#gyes').disabled=true;
+  const {data,error}=await sb.rpc('join_group',{gcode:c});if(error){showErr("Couldn't join",error);return}const g=Array.isArray(data)?data[0]:data;toast(g&&g.kind==='class'?`Joined ${g.name}. Your teacher can now see your progress.`:`Joined ${g?g.name:'the group'}.`);groupsPage()}};
  $('#gmake').onclick=async()=>{if(needName())return;const n=$('#gnew').value.trim(),k=$('#gkind').value;if(!n){toast('Give it a name.');return}if(k==='class'&&!isPro()){location.hash='pro';toast('Creating a class needs Pro.');return}
   const {error}=await sb.rpc('create_group',{gname:n,gkind:k});if(error){showErr("Couldn't create it",error);return}toast('Created. Share the code so people can join.');groupsPage()};
  const {data:gs,error}=await sb.from('groups').select('*');
@@ -1033,10 +1113,10 @@ async function groupsPage(){
  for(const g of gs){const mine=g.owner===me.id;let board='';
   if(g.kind==='group'){const {data:rows}=await sb.rpc('group_board',{gid:g.id});board=`<table class="tbl"><tr><th>#</th><th>Name</th><th>Points this week</th></tr>${(rows||[]).map((r,i)=>`<tr class="${r.is_me?'me':''}"><td>${i+1}</td><td>${esc(r.name)}${r.is_me?' (you)':''}</td><td>${r.week_points}</td></tr>`).join('')}</table>`}
   else board=mine?`<a class="btn primary" href="#class-${g.id}">Open teacher dashboard</a>`:`<p class="ahint">This is a class. Your teacher can see your name, topics revised, weekly points and test scores.</p>`;
-  html+=`<div class="tcard"><h3>${esc(g.name)} <small class="chip">${g.kind==='class'?'Class':'Group'}</small></h3><p class="ahint">Join code: <strong class="code">${esc(g.code)}</strong> <button class="linkbtn" data-copy="${esc(g.code)}">Copy</button></p>${board}<button class="linkbtn danger" data-leave="${g.id}">${mine?'Leave (you created this)':'Leave'}</button></div>`}
+  html+=`<div class="tcard"><h3>${esc(g.name)} <small class="chip">${g.kind==='class'?'Class':'Group'}</small></h3><p class="ahint">Join code: <strong class="code">${esc(g.code)}</strong> <button class="linkbtn" data-copy="${esc(g.code)}">Copy</button></p>${board}<button class="linkbtn danger" data-leave="${g.id}">${mine?`Delete ${g.kind==='class'?'class':'group'}`:'Leave'}</button></div>`}
  $('#glist').innerHTML=html;
  $('#glist').querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(b.dataset.copy);toast('Code copied.')});
- $('#glist').querySelectorAll('[data-leave]').forEach(b=>b.onclick=async()=>{const g=gs.find(x=>x.id===b.dataset.leave);if(g&&g.owner===me.id&&g.kind==='class'){toast("You own this class, so you can't leave it: your students would lose their teacher. Removing classes is coming soon.",6000);return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to leave';return}const {error}=await sb.from('group_members').delete().eq('group_id',b.dataset.leave).eq('user_id',me.id);if(error){showErr("Couldn't leave",error);return}groupsPage()});
+ $('#glist').querySelectorAll('[data-leave]').forEach(b=>b.onclick=async()=>{const g=gs.find(x=>x.id===b.dataset.leave);if(g&&g.owner===me.id){if(!b.dataset.sure){b.dataset.sure=1;b.textContent=`Tap again to delete this ${g.kind==='class'?'class':'group'} for everyone`;return}const {error}=await sb.rpc('delete_group',{gid:g.id});if(error){showErr("Couldn't delete it",error);return}toast('Deleted.');groupsPage();return}if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to leave';return}const {error}=await sb.from('group_members').delete().eq('group_id',b.dataset.leave).eq('user_id',me.id);if(error){showErr("Couldn't leave",error);return}groupsPage()});
 }
 async function classPage(id){
  if(!sb||!me){main.innerHTML='<p>Log in to see your class.</p>';return}
@@ -1044,11 +1124,93 @@ async function classPage(id){
  const {data:rows,error}=await sb.rpc('class_overview',{gid:id});
  if(error){main.innerHTML=`<section class="tool"><h1>Class</h1><p class="amsg bad">${esc(error.message)}</p><a href="#groups">Back to groups</a></section>`;return}
  const t=today(),r=rows||[];
- main.innerHTML=`<section class="tool"><div class="crumb"><a href="#groups">Groups</a></div><h1>${esc(g?g.name:'Class')}</h1><p class="lede">${r.length} student${r.length===1?'':'s'}. Students join with code <strong class="code">${esc(g?g.code:'')}</strong>.</p>
+ main.innerHTML=`<section class="tool"><div class="crumb"><a href="#groups">Groups</a></div><h1>${esc(g?g.name:'Class')}</h1><p class="lede">${r.length} student${r.length===1?'':'s'}. Students join with code <strong class="code">${esc(g?g.code:'')}</strong> <button class="linkbtn" id="ccopy">Copy</button> · <button class="linkbtn" id="cnew">Make a new code</button></p>
  ${r.length?`<div class="dash"><div class="stat"><b>${r.filter(x=>x.last_active&&daysBetween(x.last_active,t)<=7).length}/${r.length}</b><span>active this week</span></div><div class="stat"><b>${Math.round(r.reduce((a,x)=>a+x.revised,0)/r.length)}</b><span>topics revised on average</span></div><div class="stat"><b>${(()=>{const c=r.reduce((a,x)=>a+x.test_correct,0),n=r.reduce((a,x)=>a+x.test_total,0);return n?Math.round(100*c/n)+'%':'—'})()}</b><span>class practice accuracy</span></div></div>
- <div class="tcard"><table class="tbl sortable"><tr><th>Student</th><th>Topics revised</th><th>Points this week</th><th>Last active</th><th>Practice accuracy</th></tr>${r.map(x=>{const idle=!x.last_active||daysBetween(x.last_active,t)>7;return `<tr class="${idle?'idle':''}"><td>${esc(x.name)}</td><td>${x.revised}</td><td>${x.week_points}</td><td>${x.last_active?fmtDate(x.last_active):'never'}${idle?' ⚠':''}</td><td>${x.test_total?Math.round(100*x.test_correct/x.test_total)+'% of '+x.test_total:'—'}</td></tr>`}).join('')}</table>
- <button class="btn" id="csv">Download as spreadsheet (CSV)</button></div>`:'<p class="ahint">No students yet. Share the join code with your class.</p>'}</section>`;
+ <div class="tcard"><table class="tbl sortable" id="ctbl"><tr><th class="sortable" data-c="0">Student</th><th class="sortable" data-c="1">Topics revised</th><th class="sortable" data-c="2">Points this week</th><th class="sortable" data-c="3">Last active</th><th class="sortable" data-c="4">Practice accuracy</th><th></th></tr>${r.map(x=>{const idle=!x.last_active||daysBetween(x.last_active,t)>7;return `<tr class="${idle?'idle':''}"><td>${esc(x.name)}</td><td>${x.revised}</td><td>${x.week_points}</td><td>${x.last_active?fmtDate(x.last_active):'never'}${idle?' ⚠':''}</td><td>${x.test_total?Math.round(100*x.test_correct/x.test_total)+'% of '+x.test_total:'—'}</td><td>${x.user_id?`<button class="linkbtn danger" data-rm="${esc(x.user_id)}" data-n="${esc(x.name)}">Remove</button>`:''}</td></tr>`}).join('')}</table>
+ <button class="btn" id="csv">Download as spreadsheet (CSV)</button></div>
+ <div class="tcard"><h3>Topic by topic</h3><p class="ahint">How many students have ticked each topic as revised, and their average practice score. Use it to choose what to reteach. Scores come from flashcards and tests, and some of those are self-marked by students.</p><div class="row2" style="max-width:640px"><label class="fl">Subject<select id="tvs"><option value="">Loading…</option></select></label><label class="fl">Year<select id="tvy"><option value="">All years</option></select></label></div><div id="tview"></div></div>`:'<p class="ahint">No students yet. Share the join code with your class.</p>'}</section>`;
+ $('#ccopy').onclick=()=>{navigator.clipboard&&navigator.clipboard.writeText(g?g.code:'');toast('Code copied.')};
+ $('#cnew').onclick=async e=>{const b=e.target;if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again: the old code will stop working';return}const {error}=await sb.rpc('reset_code',{gid:id});if(error){showErr("Couldn't change the code",error);return}toast('New code made. Students already in the class stay in it.');classPage(id)};
+ main.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tap again to remove';return}const {error}=await sb.rpc('remove_member',{gid:id,uid:b.dataset.rm});if(error){showErr("Couldn't remove them",error);return}toast(`${b.dataset.n} removed from the class.`);classPage(id)});
+ if(r.length)classTopics(id);
+ main.querySelectorAll('th.sortable').forEach(th=>th.onclick=()=>{const c=+th.dataset.c,tb=$('#ctbl'),rows=[...tb.querySelectorAll('tr')].slice(1),dir=th.dataset.d=th.dataset.d==='1'?'-1':'1',key=tr=>{const x=r[rows.indexOf(tr)]||{};return [x.name,x.revised,x.week_points,x.last_active||'',x.test_total?x.test_correct/x.test_total:-1][c]};
+  const vals=new Map(rows.map(tr=>[tr,key(tr)]));rows.sort((a,b)=>{const p=vals.get(a),q=vals.get(b);return (p<q?-1:p>q?1:0)*+dir});rows.forEach(tr=>tb.appendChild(tr))});
  const b=$('#csv');if(b)b.onclick=()=>{const lines=[['Student','Topics revised','Points this week','Last active','Correct','Attempted'],...r.map(x=>[x.name,x.revised,x.week_points,x.last_active||'',x.test_correct,x.test_total])].map(l=>l.map(v=>{let t=String(v);if(/^[=+\-@]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`}).join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download=(g?g.name:'class')+'.csv';a.click()};
+}
+
+async function classTopics(gid){
+ const {data,error}=await sb.rpc('class_topics',{gid});const sel=$('#tvs');if(!sel)return;
+ if(error){$('#tview').innerHTML=`<p class="amsg bad">${esc(error.message)}</p>`;sel.innerHTML='';return}
+ const rows=data||[],specOf=k=>k.replace(/-\d+$/,''),cnt={};
+ rows.forEach(x=>[...Object.keys(x.done||{}),...Object.keys(x.results||{})].forEach(k=>{const s=specOf(k);if(SPEC[s]&&SPEC[s].ready)cnt[s]=(cnt[s]||0)+1}));
+ const ids=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
+ if(!ids.length){sel.innerHTML='<option value="">No activity yet</option>';$('#tview').innerHTML='<p class="ahint">Nothing to show until students tick topics or practise.</p>';return}
+ sel.innerHTML=ids.map(s=>`<option value="${s}">${esc(SPEC[s].s.name)} (${esc(SPEC[s].board)})</option>`).join('');
+ const ys=$('#tvy');const draw=async()=>{const s=sel.value,d=await getSpec(s),n=rows.length;const yl=[...new Set(d.all.map(t=>t.y))];if(ys.dataset.s!==s){ys.dataset.s=s;ys.innerHTML='<option value="">All years</option>'+yl.map(y=>`<option>${esc(y)}</option>`).join('')}
+  $('#tview').innerHTML=`<table class="tbl tview"><tr><th>Topic</th><th>Ticked revised</th><th>Average score</th><th>Below 60%</th></tr>${d.all.filter(t=>!t.pro&&(!ys.value||t.y===ys.value)).map(t=>{const rv=rows.filter(x=>x.done&&x.done[t.key]).length,tr=rows.filter(x=>x.results&&x.results[t.key]&&x.results[t.key].n);const acc=tr.length?tr.reduce((a,x)=>a+x.results[t.key].c/x.results[t.key].n,0)/tr.length:null;const weak=tr.filter(x=>x.results[t.key].c/x.results[t.key].n<0.6).map(x=>x.name);
+   return `<tr><td>${esc(t.t)}</td><td>${rv}/${n}</td><td class="${acc!==null&&acc<0.6?'low':''}">${acc===null?'—':Math.round(100*acc)+'% <small>('+tr.length+' tried)</small>'}</td><td>${weak.map(esc).join(', ')||''}</td></tr>`}).join('')}</table>`};
+ sel.onchange=draw;ys.onchange=draw;draw();
+}
+
+// ---------- long answers: 6-mark questions, extended responses and essays ----------
+let LONGD=null;
+async function longData(){if(!LONGD){const r=await fetch('data/long.json');if(!r.ok)throw new Error('load');LONGD=await r.json()}return LONGD}
+const KIND={'6-mark':'6-mark level-of-response question','extended':'Extended response','essay':'25-mark essay'};
+async function longPage(){
+ let L;try{L=await longData()}catch(e){main.innerHTML='<section class="tool"><h1>Long answers</h1><p class="amsg bad">Couldn\'t load the questions. Check your connection and try again.</p></section>';return}
+ const specs=readySpecs(),best=study.stats.long||{};
+ const have=specs.filter(id=>L.some(x=>x.spec===id)),none=specs.filter(id=>!L.some(x=>x.spec===id));
+ const list=id=>`<div class="tcard"><h3 style="color:${SPEC[id].s.col}">${esc(SPEC[id].s.name)} <small>${esc(SPEC[id].board)}</small></h3><div class="litems">${L.filter(x=>x.spec===id).map(x=>{const b=best[x.id];return `<a class="litem" href="#long-${x.id}"><small>${esc(KIND[x.kind]||x.kind)} · ${x.marks} marks</small><b>${x.lk&&!isPro()?'🔒 ':''}${esc(x.title)}</b><small>${b?`Your best: ${b.best}/${x.marks}`:'Not tried yet'}</small></a>`}).join('')}</div></div>`;
+ main.innerHTML=`<section class="tool"><h1>Long answers</h1><p class="lede">Practise the questions marked by level: 6-mark explanations, extended responses and essays. Write your answer, then mark it yourself against the points examiners look for and the level descriptors, and compare it with a model answer.</p>
+ ${!specs.length?'<p>Pin your subjects first, then come back here.</p>':''}
+ ${have.map(list).join('')}
+ ${!isPro()&&have.length?'<p class="ahint">The first question in each subject is free. <a href="#pro">Pro</a> unlocks the rest.</p>':''}
+ ${none.length?`<p class="ahint">${none.map(id=>esc(SPEC[id].s.name)).join(', ')}: these papers don't have level-marked essay questions, so there's nothing here for ${none.length===1?'it':'them'}. Use ${isPro()?'<a href="#tests">Tests</a>':'the practice questions and <a href="#cards">flashcards</a>'} instead.</p>`:''}
+ ${specs.length&&!have.length?`<p>Long-answer practice is available for Physics (OCR A), Biology (AQA) and Computer Science (OCR).</p>`:''}</section>`;
+}
+async function longItem(id){
+ let L;try{L=await longData()}catch(e){main.innerHTML='<p class="amsg bad">Couldn\'t load the question. Check your connection.</p>';return}
+ const it=L.find(x=>x.id===id);if(!it){location.hash='long';return}
+ let full=it;
+ if(it.lk){if(!isPro()){main.innerHTML=`<section class="tool"><div class="crumb"><a href="#long">Long answers</a></div><h1>${esc(it.title)}</h1><div class="tq">${it.q}</div></section>`+proGate('All long-answer practice');math(main);return}
+  const d=await getSpec(it.spec),ex=d.long&&d.long[id];
+  if(!ex){main.innerHTML=`<section class="tool"><div class="crumb"><a href="#long">Long answers</a></div><p class="amsg bad">${lockMsg()}</p></section>`;return}
+  full=Object.assign({},it,ex)}
+ const DK='rev-long-'+(me?me.id:'anon'),drafts=LS.get(DK,{}),mins=it.kind==='essay'?45:Math.round(it.marks*1.3),sp=SPEC[it.spec];
+ main.innerHTML=`<section class="tool long"><div class="crumb"><a href="#long">Long answers</a> · ${esc(sp?sp.s.name+' · '+sp.board:'')}</div>
+ <h1>${esc(it.title)}</h1><p class="lede">${it.marks} marks · ${esc(KIND[it.kind]||'')} · about ${mins} minutes in the exam</p>
+ <div class="tq">${it.q}</div>
+ <label class="fl" style="margin-top:14px">Your answer <small>(saved on this device as you type)</small><textarea id="lans" rows="${it.kind==='essay'?18:10}" placeholder="${it.kind==='essay'?'Start with a quick plan: list 4–6 topics from different parts of the course, then write a paragraph on each.':'Write in full sentences, in a sensible order, covering every part of the question.'}">${esc(drafts[id]||'')}</textarea></label>
+ <p class="ahint" id="lwc"></p>
+ <p><button class="btn" id="ltimer">Start a${/^(8|11|18)$/.test(String(mins))||/^8/.test(String(mins))?'n':''} ${mins}-minute timer</button> <button class="btn primary" id="lmark">I've finished: mark my answer</button></p>
+ <div id="lmarking" hidden></div></section>`;
+ math(main);
+ const ta=$('#lans'),wc=()=>{const n=(ta.value.trim().match(/\S+/g)||[]).length;$('#lwc').textContent=n?`${n} word${n===1?'':'s'}`:''};wc();
+ ta.oninput=()=>{const d=LS.get(DK,{});d[id]=ta.value;LS.set(DK,d);wc()};
+ $('#ltimer').onclick=e=>{const b=e.target,end=Date.now()+mins*60000;clearInterval(longItem.t);b.disabled=true;
+  longItem.t=setInterval(()=>{if(!document.contains(b)){clearInterval(longItem.t);return}const left=Math.max(0,Math.round((end-Date.now())/1000));b.textContent=`⏱ ${Math.floor(left/60)}:${String(left%60).padStart(2,'0')} left`;if(!left){clearInterval(longItem.t);b.textContent="Time's up";toast("Time's up! Finish your sentence, then mark your answer.",6000)}},1000)};
+ $('#lmark').onclick=()=>{
+  if(ta.value.trim().length<20&&!$('#lmark').dataset.sure){$('#lmark').dataset.sure=1;toast("You haven't written much yet. Press again to see the mark scheme anyway.",5000);return}
+  clearInterval(longItem.t);$('#lmark').remove();const box=$('#lmarking');box.hidden=false;
+  const lv=full.levels||[],top=lv.filter(l=>l.l>0);
+  box.innerHTML=`<h2>Mark your answer</h2><p>Tick each point you made <strong>clearly and correctly</strong>. Examiners look for points like these; you don't need every one for full marks, and other correct points also count.</p>
+  <div class="pts">${full.points.map((p,i)=>`<label class="chk"><input type="checkbox" data-p="${i}"> <span>${esc(p)}</span></label>`).join('')}</div>
+  <h3>Levels</h3><p class="ahint">Long answers are marked by level: first decide which description fits your answer best, then pick a mark within that level.</p>
+  <table class="tbl lv"><tr><th>Level</th><th>Marks</th><th>What it looks like</th></tr>${lv.map(l=>`<tr><td>${l.l}</td><td>${l.m}</td><td>${esc(l.d)}</td></tr>`).join('')}</table>
+  <p class="amsg" id="lsugg">Tick the points you made to see a suggested level.</p>
+  <div class="row2" style="max-width:420px;align-items:end"><label class="fl">Your mark<select id="lscore">${[...Array(it.marks+1).keys()].map(n=>`<option>${n}</option>`).join('')}</select></label><button class="btn primary" id="lsave">Save mark</button></div>
+  <details class="model"><summary>Show the model answer</summary>${full.model}</details>`;
+  math(box);box.scrollIntoView({behavior:'smooth',block:'start'});
+  const sugg=()=>{const n=box.querySelectorAll('[data-p]:checked').length,f=n/full.points.length;
+   const th=top.length===3?[0.7,0.4,0.01]:[0.8,0.62,0.42,0.22,0.01];let k=th.findIndex(t=>f>=t);
+   if(k<0){$('#lsugg').textContent='No points ticked yet: that would usually be 0 marks.';$('#lscore').value='0';return}
+   const words=(ta.value.trim().match(/\S+/g)||[]).length,minW=it.kind==='essay'?500:it.marks>=9?150:70,capK=it.kind==='essay'?2:1;let short='';
+   if(words<minW&&k<capK){k=capK;short=` Your answer is short (${words} words; strong answers are usually ${minW}+), so it's unlikely to reach a higher level.`}
+   const L=top[Math.min(k,top.length-1)],[a,b]=L.m.split('–').map(Number);
+   $('#lsugg').innerHTML=`You ticked ${n} of ${full.points.length} points. That suggests <strong>Level ${L.l} (${L.m} marks)</strong>, as long as your answer is clear and in a logical order. Read that level's description and adjust if you need to.${short}${it.kind==='essay'?' Check: did you cover 4 or more areas of the course, link every paragraph to the title, and avoid factual errors? Errors and irrelevant material pull the mark down.':''}`;
+   $('#lscore').value=String(Math.round(((a||0)+(b||a||0))/2))};
+  box.querySelectorAll('[data-p]').forEach(c=>c.onchange=sugg);
+  $('#lsave').onclick=()=>{const v=+$('#lscore').value,L=study.stats.long=study.stats.long||{},o=L[id]||{best:0,n:0};L[id]={best:Math.max(o.best,v),last:v,n:o.n+1,d:today()};addXP(it.marks);toast(`Saved: ${v}/${it.marks}.`);$('#lsave').textContent='Saved ✓';$('#lsave').disabled=true}};
 }
 
 // ---------- report a mistake ----------
@@ -1069,7 +1231,7 @@ window.reportMistake=function(spec,ti,qi){
 window.printTopic=function(t){
  if(!isPro()){location.hash='pro';toast('Downloading PDFs is a Pro feature.');return}
  const s=document.createElement('section');s.className='printans';
- s.innerHTML=`<h2>Practice questions and answers</h2>`+t.q.map((q,i)=>`<div class="pq"><p><strong>${i+1}.</strong> ${q.q}</p><p><em>Answer:</em> ${q.a}</p><div>${q.e}</div></div>`).join('');
+ s.innerHTML=`<h2>Practice questions and answers</h2>`+t.q.filter(q=>!q.lk).map((q,i)=>`<div class="pq"><p><strong>${i+1}.</strong> ${q.q}</p><p><em>Answer:</em> ${q.a}</p><div>${q.e}</div></div>`).join('');
  main.querySelector('article').appendChild(s);math(s);
  main.querySelectorAll('.sol').forEach(x=>{x.dataset.wasHidden=x.hidden?1:'';x.hidden=false});
  const done_=()=>{s.remove();main.querySelectorAll('.sol').forEach(x=>{if(x.dataset.wasHidden)x.hidden=true});removeEventListener('afterprint',done_)};
@@ -1088,14 +1250,25 @@ if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.se
 // ---------- routing for tools ----------
 window.toolRoute=async function(h,same){
  if(test&&h!=='tests'&&!test.finished){clearInterval(test.timer)}
- const pages={cards:cardsPage,tests:testsPage,progress:progressPage,planner:plannerPage,exams:examsPage,groups:groupsPage,pro:()=>proPage(false),'pro-success':()=>proPage(true)};
- const fn=pages[h]||(h.startsWith('class-')?()=>classPage(h.slice(6)):null);
+ const pages={cards:cardsPage,tests:testsPage,long:()=>longPage(),progress:progressPage,planner:plannerPage,exams:examsPage,groups:groupsPage,pro:()=>proPage(false),'pro-success':()=>proPage(true)};
+ const fn=pages[h]||(h.startsWith('class-')?()=>classPage(h.slice(6)):h.startsWith('long-')?()=>longItem(h.slice(5)):null);
  markTool(h);
  if(!fn)return false;
  cur=curT=null;solo(true);markTab('');document.body.style.setProperty('--c','#16181d');main.style.maxWidth='1000px';
  main.innerHTML='<p>Loading…</p>';await fn();stagger(main);if(!same)animate();window.scrollTo(0,0);return true;
 };
 drawToolsNav();
+addEventListener('hashchange',()=>{const t=$('#toast');if(t)t.classList.remove('on')});
+// tap or click a diagram to see it full size
+let figdlg=null;
+document.addEventListener('click',e=>{const svg=e.target.closest&&e.target.closest('.notes .fig svg');if(!svg)return;
+ if(!figdlg){figdlg=document.createElement('dialog');figdlg.id='figdlg';document.body.appendChild(figdlg);figdlg.addEventListener('click',ev=>{if(ev.target===figdlg)figdlg.close()})}
+ const cap=svg.parentNode.querySelector('figcaption');figdlg.innerHTML=`<div class="dh"><h3>${cap?cap.innerHTML:'Diagram'}</h3><button class="ax" type="button" aria-label="Close">×</button></div><div class="fz"><figure class="fig">${svg.outerHTML}</figure></div><p class="ahint" style="padding:0 14px 12px">Scroll or pinch to move around.</p>`;
+ figdlg.querySelector('.ax').onclick=()=>figdlg.close();figdlg.showModal()});
+// keyboard users: a skip link, and focus moves to the new page's heading after navigating
+{const sk=document.createElement('button');sk.className='skip';sk.type='button';sk.textContent='Skip to main content';sk.onclick=()=>{main.setAttribute('tabindex','-1');main.focus()};document.body.prepend(sk)}
+let kbNav=false;addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Enter'||e.key===' ')kbNav=true},true);addEventListener('pointerdown',()=>{kbNav=false},true);
+addEventListener('hashchange',()=>{if(!kbNav)return;setTimeout(()=>{if(document.querySelector('dialog[open]'))return;const h=main.querySelector('h1');if(h&&!main.contains(document.activeElement)){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},450)});
 
 function proGateHTML(w){return proGate(w)}
 
