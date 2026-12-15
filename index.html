@@ -756,8 +756,11 @@ drawAcct();
 
 // ================= study tools, Pro, groups =================
 const FREE_Q=4,FREE_CARDS=20,NEW_PER_SESSION=15;
-let sub=null;
-const isPro=()=>!!(sub&&['active','trialing'].includes(sub.status)&&(!sub.current_period_end||new Date(sub.current_period_end)>new Date()));
+let sub=null,grant=null;
+// subPro: a paid plan or trial. grantOn: free Pro given by the site owner (pro_grants table), no payment needed.
+const subPro=()=>!!(sub&&['active','trialing'].includes(sub.status)&&(!sub.current_period_end||new Date(sub.current_period_end)>new Date()));
+const grantOn=()=>!!(grant&&(!grant.expires_at||new Date(grant.expires_at)>new Date()));
+const isPro=()=>subPro()||grantOn();
 window.isPro=isPro;
 const blankStudy=()=>({srs:{},results:{},stats:{days:{},goal:30,cards:{},tests:[]},exam_dates:{},plan:{days:[1,2,3,4,5,6],per:2}});
 let study=Object.assign(blankStudy(),LS.get('rev-study',{}));
@@ -787,7 +790,7 @@ window.addXP=addXP;
 // 10 points for marking a topic revised, once per topic per day
 window.tickXP=function(key){const tk=study.stats.tk=study.stats.tk||{};if(tk[key]===today())return;tk[key]=today();for(const k of Object.keys(tk))if(tk[k]<addDays(today(),-30))delete tk[k];addXP(10)};
 function streak(){let n=0,d=today();if(!study.stats.days[d])d=addDays(d,-1);while(study.stats.days[d]){n++;d=addDays(d,-1)}return n}
-window.resetStudy=function(){study=blankStudy();sub=null;LS.set('rev-study',study);for(const id in cache)if(cache[id].proMerged)delete cache[id];try{Object.keys(localStorage).filter(k=>k.startsWith('rev-pro-')||k.startsWith('rev-long')).forEach(k=>localStorage.removeItem(k))}catch(e){}drawToolsNav()};
+window.resetStudy=function(){study=blankStudy();sub=null;grant=null;LS.set('rev-study',study);for(const id in cache)if(cache[id].proMerged)delete cache[id];try{Object.keys(localStorage).filter(k=>k.startsWith('rev-pro-')||k.startsWith('rev-long')).forEach(k=>localStorage.removeItem(k))}catch(e){}drawToolsNav()};
 window.afterProfile=async function(){
  const p=profile||{};
  if(study.uid&&study.uid!==me.id){study=blankStudy()}
@@ -799,12 +802,12 @@ window.afterProfile=async function(){
  await refreshSub();
 };
 async function refreshSub(){
- if(!(me&&sb)){sub=null;drawToolsNav();return}
- const {data}=await sb.from('subscriptions').select('*').eq('user_id',me.id).maybeSingle();
- sub=data||null;drawToolsNav();
+ if(!(me&&sb)){sub=null;grant=null;drawToolsNav();return}
+ const [r1,r2]=await Promise.all([sb.from('subscriptions').select('*').eq('user_id',me.id).maybeSingle(),sb.from('pro_grants').select('expires_at').eq('user_id',me.id).maybeSingle()]);
+ sub=r1.data||null;grant=(r2&&!r2.error&&r2.data)||null;drawToolsNav();
  if(isPro()){let ch=false;for(const id in cache)if(!cache[id].proMerged){await mergePro(id,cache[id]);ch=ch||cache[id].proMerged}if(ch&&cur)route()}
 }
-function planInfo(){if(!sub)return {k:'free',t:'Free'};const end=sub.current_period_end?new Date(sub.current_period_end):null,left=end?Math.max(0,Math.ceil((end-new Date())/864e5)):null;
+function planInfo(){if(grantOn()&&!subPro())return {k:'gift',t:'Pro (free access)'+(grant.expires_at?` · until ${new Date(grant.expires_at).toLocaleDateString('en-GB')}`:'')};if(!sub)return {k:'free',t:'Free'};const end=sub.current_period_end?new Date(sub.current_period_end):null,left=end?Math.max(0,Math.ceil((end-new Date())/864e5)):null;
  if(sub.status==='trialing'&&!sub.stripe_subscription)return isPro()?{k:'trial',t:`Pro trial · ${left} day${left===1?'':'s'} left`,left}:{k:'ended',t:'Free (your trial has ended)'};
  return isPro()?{k:'pro',t:'Pro'+(sub.plan_interval?(sub.plan_interval==='year'?' (yearly)':' (monthly)'):'')+(end?(sub.cancel_at_period_end?` · ends ${end.toLocaleDateString('en-GB')}`:` · renews ${end.toLocaleDateString('en-GB')}`):'')}:{k:'lapsed',t:'Free (Pro has ended)'}}
 window.planInfo=planInfo;
@@ -1080,7 +1083,7 @@ function proPage(success){
  ${success&&!pro?`<p class="amsg ok" id="psucc">Payment received. Switching on Pro for your account… this can take a few seconds.</p>`:''}
  <p class="lede">${pro?(sub&&sub.status==='trialing'&&!sub.stripe_subscription?`You're on a free trial until ${new Date(sub.current_period_end).toLocaleDateString('en-GB')}. Upgrade any time to keep Pro afterwards.`:`Thanks for supporting the site.${sub&&sub.plan_interval?` You're on the ${sub.plan_interval==='year'?'yearly':'monthly'} plan.`:''}${sub&&sub.current_period_end?(sub.cancel_at_period_end?` You've cancelled, so Pro ends on ${new Date(sub.current_period_end).toLocaleDateString('en-GB')} and you won't be charged again.`:` It renews on ${new Date(sub.current_period_end).toLocaleDateString('en-GB')}.`):''}`):`Everything in the free plan, plus the tools that turn notes into marks. ${esc(P.year&&P.month?P.month+' or '+P.year:price)}, cancel any time.`}</p>
  <table class="tbl cmp"><tr><th></th><th>Free</th><th>Pro</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${cell(r[1])}</td><td>${cell(r[2])}</td></tr>`).join('')}</table>
- <div class="pbtns">${!sub?`<button class="btn primary big" id="ptrial">Try Pro free for 7 days</button><p class="ahint">No card needed. Nothing is charged, and it ends by itself after 7 days.</p>`:''}${pro&&sub&&sub.status==='trialing'&&!sub.stripe_subscription&&pay?`${buyBtns()}<p class="ahint">Upgrading ends your free trial straight away: your first paid month starts today. To use the rest of your trial first, upgrade on its last day.</p>`:pro?(sub&&sub.stripe_subscription?`<button class="btn" id="pmanage">Manage or cancel subscription</button><p class="ahint">Opens Stripe's secure billing page: cancel (Pro stays on until the end of the month you've paid for), change your card or download invoices.</p>`:''):(pay?buyBtns():'<p class="amsg">Payments aren\'t switched on yet. Check back soon!</p>')}</div>
+ <div class="pbtns">${grantOn()&&!subPro()?`<p class="ahint">Your account has free Pro access, so there's nothing to pay.</p>`:`${!sub?`<button class="btn primary big" id="ptrial">Try Pro free for 7 days</button><p class="ahint">No card needed. Nothing is charged, and it ends by itself after 7 days.</p>`:''}${pro&&sub&&sub.status==='trialing'&&!sub.stripe_subscription&&pay?`${buyBtns()}<p class="ahint">Upgrading ends your free trial straight away: your first paid month starts today. To use the rest of your trial first, upgrade on its last day.</p>`:pro?(sub&&sub.stripe_subscription?`<button class="btn" id="pmanage">Manage or cancel subscription</button><p class="ahint">Opens Stripe's secure billing page: cancel (Pro stays on until the end of the month you've paid for), change your card or download invoices.</p>`:''):(pay?buyBtns():'<p class="amsg">Payments aren\'t switched on yet. Check back soon!</p>')}`}</div>
  ${!pro&&pay&&/test_/.test(Object.values(L).join(' ')+pay)?`<p class="ahint">⚠ Test mode: no real money is taken. Use card number 4242 4242 4242 4242, any future expiry date and any 3-digit CVC.</p>`:''}
  <p class="ahint">Payments are handled securely by Stripe and sold through Link, Stripe's checkout, which adds any VAT due for where you live and sends your receipts. This site never sees your card details. By subscribing you agree to our <a href="legal/terms.html" target="_blank">terms</a>. Cancel any time; see <a href="legal/refunds.html" target="_blank">refunds and cancellation</a> and our <a href="legal/privacy.html" target="_blank">privacy policy</a>.</p></section>`;
  const tb=$('#ptrial');if(tb)tb.onclick=async()=>{if(!me){openAuth('signup');return}tb.disabled=true;const {error}=await sb.rpc('start_trial');if(error){tb.disabled=false;showErr("Couldn't start the trial",error);return}await refreshSub();toast('Your 7-day Pro trial has started. Enjoy!',5000);proPage(false)};
