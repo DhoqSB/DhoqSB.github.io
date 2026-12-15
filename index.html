@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><script>try{var p=JSON.parse(localStorage.getItem("rev-prefs")||"{}"),r=document.documentElement;if(p.theme&&p.theme!=="system")r.dataset.theme=p.theme;if(p.size)r.dataset.size=p.size;if(p.space==="r")r.classList.add("roomy");if(p.motion==="less")r.classList.add("calm");if(p.streak==="off")r.classList.add("nostreak")}catch(e){}</script>
 <title>Sixthwise · A-level revision notes, questions and tests</title><meta name="description" content="Free A-level revision notes, worked examples and practice questions for your exact exam board, with flashcards, tests and a revision planner.">
 <meta name="claude:search" content="An A-level revision website covering subjects across the AQA, OCR, Pearson Edexcel and Eduqas exam boards, with free accounts. Sign up with an email and password, then a short quiz asks your year, your subjects and your exam boards and pins them as tabs; revised ticks sync across devices. Each specification has Year 1 and Year 2 topic notes with subtopics that slide down in the sidebar, in-depth explanations, step-by-step worked examples with hideable solutions, exam tips, and practice questions that open a pop-up with the answer and full method. Smooth animations when switching tabs and topics, a back button, search and coloured subject tabs.">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -40,8 +40,10 @@ pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:
  <div class="bar">
   <button id="back" type="button" hidden aria-label="Go back">← Back</button>
   <a class="brand" href="#home">Sixthwise <span>· A level</span></a>
+  <a id="probtn" href="#pro" aria-label="Get Pro"><span class="pstar" aria-hidden="true">★</span>PRO</a>
   <label class="find"><input id="q" type="search" placeholder="Search subjects and topics…" aria-label="Search subjects and topics" autocomplete="off"></label>
   <button id="acct" type="button">Log in or sign up</button>
+  <a id="setbtn" href="#settings" aria-label="Settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg><span class="long">Settings</span></a>
  </div>
  <nav class="tabs" id="tabs" aria-label="Subjects"></nav>
 </header>
@@ -290,6 +292,29 @@ dialog.closing{animation:fadeOut .18s ease forwards}
 #back{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);font-weight:700;cursor:pointer;flex:none;display:inline-flex;align-items:center;gap:6px}#back[hidden]{display:none}
 #acct{height:44px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--ink);color:var(--bg);font-weight:700;cursor:pointer;flex:none}
 #acct.in{background:var(--soft);color:var(--ink)}
+#setbtn{height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--soft);color:var(--ink);font-weight:700;display:inline-flex;align-items:center;gap:7px;text-decoration:none;flex:none;white-space:nowrap}
+#setbtn svg{width:18px;height:18px}#setbtn.on{border-color:var(--ink)}#setbtn:hover svg{transform:rotate(45deg)}#setbtn svg{transition:transform .4s var(--ease,ease)}
+#probtn{position:relative;overflow:hidden;isolation:isolate;height:44px;padding:0 20px;border-radius:10px;display:inline-flex;align-items:center;gap:7px;flex:none;text-decoration:none;font:800 16px/1 Lexend,system-ui,sans-serif;letter-spacing:.14em;color:#3a2400;
+ background:linear-gradient(135deg,#fff6c2 0%,#f8d04f 28%,#e3a50c 52%,#ffe17a 74%,#c98d00 100%);border:1px solid #b88400;text-shadow:0 1px 0 rgba(255,255,255,.55);
+ box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 14px rgba(240,180,20,.45);animation:proglow 2.8s ease-in-out infinite;transition:transform .2s var(--spring,ease)}
+#probtn::after{content:"";position:absolute;z-index:-1;top:0;bottom:0;left:-60%;width:45%;background:linear-gradient(105deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-18deg);animation:proshine 3.2s ease-in-out infinite}
+#probtn:hover{transform:translateY(-2px) scale(1.04)}#probtn:active{transform:scale(.96)}
+#probtn .pck{font-size:13px;letter-spacing:0}#probtn.on{outline:2px solid #e3a50c;outline-offset:2px}
+@keyframes proshine{0%,50%{left:-60%}100%{left:130%}}
+@keyframes proglow{0%,100%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 3px 14px rgba(240,180,20,.4)}50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 4px 26px rgba(255,200,40,.85)}}
+.settings h2{font-size:20px;margin:0 0 6px}
+.srow{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 18px;padding:14px 0;border-top:1px solid var(--line)}
+.settings .tcard h2+.srow{border-top:0}
+.slab{flex:1 1 240px;display:flex;flex-direction:column;gap:2px}.slab small{color:var(--mute);font-size:14px;line-height:1.4}
+.seg{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border-radius:12px;background:var(--soft);border:1px solid var(--line)}
+.seg button{min-height:40px;padding:0 14px;border:0;border-radius:9px;background:none;font-weight:700;font-size:15px;cursor:pointer;color:var(--mute)}
+.seg button:hover{color:var(--ink)}.seg button[aria-checked=true]{background:var(--ink);color:var(--bg)}
+.sbtns{display:flex;flex-wrap:wrap;gap:8px}.sbtns .btn{text-decoration:none}
+.btn.danger{color:#c62828;border-color:#e57373}.btn.danger[data-armed]{background:#c62828;color:#fff;border-color:#c62828}
+html[data-size=s] main,html[data-size=s] #side{zoom:.9}html[data-size=l] main,html[data-size=l] #side{zoom:1.12}html[data-size=xl] main,html[data-size=xl] #side{zoom:1.25}
+html.roomy main{line-height:1.85}html.roomy main li{margin-bottom:.35em}
+html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}
+html.nostreak .streak{display:none!important}
 .acctcta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--soft);margin:0 0 8px}
 .acctcta>div{flex:1 1 260px}.acctcta span{color:var(--mute);font-size:15px}
 .acctcta .btn{color:var(--ink)}.acctcta .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
@@ -322,7 +347,7 @@ dialog.closing{animation:fadeOut .18s ease forwards}
 .qfoot .btn{color:var(--ink)}
 #toast{user-select:text;line-height:1.4;position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-@media(max-width:600px){.bar{gap:8px}.brand{font-size:18px}.brand span,#acct .long{display:none}#acct{padding:0 14px;order:2}.find{order:3;flex:1 1 100%}}
+@media(max-width:600px){.bar{gap:8px}.brand{font-size:18px}.brand span,#acct .long,#setbtn .long{display:none}#acct{padding:0 14px;order:2}#setbtn,#probtn{order:2}#setbtn,#probtn{height:38px}#setbtn{padding:0 9px}#probtn{padding:0 11px;font-size:14px;letter-spacing:.08em;gap:5px}#probtn .pstar{display:none}.find{order:3;flex:1 1 100%}}
 </style>
 <dialog id="adlg" aria-label="Account"></dialog><dialog id="odlg" aria-label="Set up your subjects"></dialog><div id="toast" role="status" aria-live="polite"></div>
 <script src="config.js"></script>
@@ -362,10 +387,17 @@ let animT,prevKey='';
 function animate(dir){main.classList.remove('enter','fwd','bwd');void main.offsetWidth;stagger(main);main.classList.add('enter');if(dir)main.classList.add(dir);clearTimeout(animT);animT=setTimeout(()=>main.classList.remove('enter','fwd','bwd'),1100)}
 const main=$('#main'),side=$('#side'),dlg=$('#dlg');
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+// ---------- settings (saved on this device and synced with the account) ----------
+const PREF_DEF={theme:'system',size:'m',space:'n',motion:'auto',sol:'hide',streak:'on',newcards:15};
+let prefs=Object.assign({},PREF_DEF,LS.get('rev-prefs',{}));
+function applyPrefs(){const r=document.documentElement;if(prefs.theme==='system')delete r.dataset.theme;else r.dataset.theme=prefs.theme;r.dataset.size=prefs.size;r.classList.toggle('roomy',prefs.space==='r');r.classList.toggle('calm',prefs.motion==='less');r.classList.toggle('nostreak',prefs.streak==='off');
+ const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.body||r).backgroundColor||'#121417'}
+applyPrefs();
 let done=LS.get('rev-done',{});
 // carry over ticks from the first version of the site
 {let ch=false;for(const k of Object.keys(done)){if(CAT.mig[k]&&!done[CAT.mig[k]]){done[CAT.mig[k]]=1;ch=true}}if(ch)LS.set('rev-done',done)}
 const save=()=>{LS.set('rev-done',done);window.syncDone&&syncDone()};
+window.resetDone=()=>{done={};save()};
 const setDone=d=>{done=d;LS.set('rev-done',done)};
 const setPins=a=>{pins=a;LS.set('rev-pins2',pins);tabs()};
 let pins=LS.get('rev-pins2',[]);
@@ -448,6 +480,7 @@ function topic(p,d,t){
  main.querySelectorAll('.qcard').forEach(b=>b.onclick=()=>b.classList.contains('locked')?toast(lockMsg(),4500):openQ(+b.dataset.i));
  $('#tpdf').onclick=()=>printTopic(t);$('#trep').onclick=()=>reportMistake(p.id,t.i,null);
  main.querySelectorAll('.solbtn').forEach(b=>b.onclick=()=>{const sol=b.nextElementSibling;const h=!sol.hidden;sol.hidden=h;b.textContent=h?'Show worked solution':'Hide worked solution';b.setAttribute('aria-expanded',String(!h))});
+ if(prefs.sol==='show')main.querySelectorAll('.solbtn').forEach(b=>{b.nextElementSibling.hidden=false;b.textContent='Hide worked solution';b.setAttribute('aria-expanded','true')});
  if(window.spy)spy.disconnect();
  window.spy=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting){side.querySelectorAll('.subs button').forEach(b=>b.classList.toggle('cur',b.dataset.st===e.target.id))}})},{rootMargin:'-140px 0px -65% 0px'});
  main.querySelectorAll('.notes h3, #qs').forEach(h=>spy.observe(h));
@@ -799,6 +832,7 @@ window.afterProfile=async function(){
  for(const f of ['srs','results','exam_dates','plan']){if(p[f]&&Object.keys(p[f]).length)study[f]=Object.assign({},study[f],p[f])}
  if(p.stats&&Object.keys(p.stats).length){const days=Object.assign({},p.stats.days||{});for(const[k,v]of Object.entries(study.stats.days))days[k]=Math.max(days[k]||0,v);study.stats=Object.assign(blankStudy().stats,p.stats,{days})}
  LS.set('rev-study',study);
+ if(study.stats.prefs&&typeof study.stats.prefs==='object'){prefs=Object.assign({},PREF_DEF,study.stats.prefs);LS.set('rev-prefs',prefs);applyPrefs()}
  await refreshSub();
 };
 async function refreshSub(){
@@ -826,7 +860,8 @@ window.mergePro=async function(id,d){
 
 // ---------- tools nav ----------
 const TOOLS=[['cards','Flashcards'],['tests','Tests'],['long','Long answers'],['progress','Progress'],['planner','Planner'],['exams','Exam dates'],['groups','Groups'],['pro','Pro']];
-function drawToolsNav(){
+function drawProBtn(){const b=document.getElementById('probtn');if(!b)return;const on=isPro();b.classList.toggle('have',on);b.innerHTML=on?'<span class="pstar" aria-hidden="true">★</span>PRO<span class="pck" aria-hidden="true">✓</span>':'<span class="pstar" aria-hidden="true">★</span>PRO';b.title=on?'You have Sixthwise Pro':'Get Sixthwise Pro: every answer, tests, planner and more';b.setAttribute('aria-label',on?'Pro: you have Pro':'Get Pro')}
+function drawToolsNav(){drawProBtn();
  let nav=$('#tools');
  if(!nav){nav=document.createElement('nav');nav.id='tools';nav.className='tools';nav.setAttribute('aria-label','Study tools');$('#tabs').after(nav)}
  const due=dueCount(),st=streak();
@@ -863,7 +898,7 @@ async function cardsPage(){
  main.querySelectorAll('input').forEach(i=>i.onchange=count);
  let c=await count();
  $('#dstart').onclick=async()=>{const {ids,scope}=read();study.plan.deck=ids;study.plan.scope=scope;saveStudy();c=await buildDeck(ids,scope);
-  const q=[...c.due,...c.fresh.slice(0,NEW_PER_SESSION)];
+  const q=[...c.due,...c.fresh.slice(0,+prefs.newcards||NEW_PER_SESSION)];
   if(!q.length){toast('Nothing to review right now. Try "All topics", or mark more topics as revised.');return}
   if(!isPro())q.splice(Math.max(0,FREE_CARDS-(study.stats.cards[today()]||0)));if(!q.length){main.innerHTML=`<section class="tool done"><h1>That's today's free cards</h1><p class="lede">You've reviewed your ${FREE_CARDS} free flashcards for today. Come back tomorrow for more.</p></section>`+proGate('Unlimited flashcards');return}
   deck={q,i:0,ok:0,seen:{},first:0};runCard()};
@@ -1255,11 +1290,42 @@ window.saveOffline=async function(ids){
 if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
 
 // ---------- routing for tools ----------
+async function settingsPage(){
+ const seg=(k,opts,label,hint)=>`<div class="srow"><div class="slab"><b id="l-${k}">${label}</b>${hint?`<small>${hint}</small>`:''}</div><div class="seg" role="radiogroup" aria-labelledby="l-${k}">${opts.map(([v,t])=>`<button type="button" role="radio" data-k="${k}" data-v="${v}" aria-checked="${String(prefs[k])===String(v)}">${t}</button>`).join('')}</div></div>`;
+ const plan=window.planInfo?planInfo():{k:'free',t:'Free'};
+ main.innerHTML=`<section class="tool settings"><h1>Settings</h1><p class="lede">Changes save straight away${me?' and follow you to any device you log in on':' on this device. Log in to keep them on every device'}.</p>
+ <div class="tcard"><h2>Appearance</h2>
+ ${seg('theme',[['system','Match my device'],['light','☀ Light'],['dark','☾ Dark']],'Theme')}
+ ${seg('size',[['s','Smaller'],['m','Normal'],['l','Larger'],['xl','Largest']],'Text size','Makes notes and questions bigger or smaller.')}
+ ${seg('space',[['n','Normal'],['r','Roomy']],'Line spacing','Roomy spreads lines of notes further apart, which some people find easier to read.')}
+ ${seg('motion',[['auto','Normal'],['less','Reduced']],'Animations','Reduced turns off moving and sliding effects.')}
+ </div>
+ <div class="tcard"><h2>Studying</h2>
+ ${seg('sol',[['hide','Hidden until I tap'],['show','Always shown']],'Worked example solutions','Hiding them lets you try each example first.')}
+ ${seg('newcards',[[5,'5'],[10,'10'],[15,'15'],[25,'25']],'New flashcards per session','How many cards you haven\'t seen before are added each time. Cards due for review are always included.')}
+ <div class="srow"><div class="slab"><b id="l-goal">Daily points goal</b><small>10 points for a topic revised, 2 per test question, 1 per flashcard.</small></div><div class="seg" role="radiogroup" aria-labelledby="l-goal">${[10,20,30,50,80].map(g=>`<button type="button" role="radio" data-goal="${g}" aria-checked="${g===study.stats.goal}">${g}</button>`).join('')}</div></div>
+ ${seg('streak',[['on','Show'],['off','Hide']],'Study streak in the menu')}
+ </div>
+ <div class="tcard"><h2>Account</h2>
+ <div class="srow"><div class="slab"><b>${me?esc(me.email):'Not logged in'}</b><small>Plan: ${esc(plan.t)}</small></div><div class="sbtns">${me?'<button class="btn" type="button" id="sacct">Account and subjects</button>':'<button class="btn primary" type="button" id="sacct">Log in or sign up</button>'}<a class="btn" href="#pro">${isPro()?'Your Pro plan':'See Pro'}</a></div></div>
+ <div class="srow"><div class="slab"><b>Your data</b><small>Download a copy of your progress, flashcards and exam dates.</small></div><div class="sbtns"><button class="btn" type="button" id="sexport">Download my progress</button></div></div>
+ <div class="srow"><div class="slab"><b>Start again</b><small>Clears your revised ticks, flashcard history, test results, points and exam dates${me?' on every device':''}. Your account, subjects and plan stay.</small></div><div class="sbtns"><button class="btn danger" type="button" id="sreset">Reset my progress</button></div></div>
+ <p class="ahint"><a href="legal/privacy.html" target="_blank">Privacy policy</a> · <a href="legal/terms.html" target="_blank">Terms</a> · <a href="legal/contact.html" target="_blank">Contact</a></p>
+ </div></section>`;
+ main.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=k==='newcards'?+b.dataset.v:b.dataset.v;prefs[k]=v;LS.set('rev-prefs',prefs);applyPrefs();study.stats.prefs=Object.assign({},prefs);saveStudy();
+  b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))});
+ main.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{study.stats.goal=+b.dataset.goal;saveStudy();drawToolsNav();b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))});
+ $('#sacct').onclick=()=>acctBtn.click();
+ $('#sexport').onclick=()=>{const data={exported:new Date().toISOString(),account:me?me.email:null,revised:LS.get('rev-done',null),srs:study.srs,results:study.results,stats:study.stats,exam_dates:study.exam_dates,plan:study.plan};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='sixthwise-progress-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Downloaded your progress.')};
+ const rs=$('#sreset');rs.onclick=()=>{if(!rs.dataset.armed){rs.dataset.armed=1;rs.textContent='Tap again to reset everything';setTimeout(()=>{if(rs.isConnected){delete rs.dataset.armed;rs.textContent='Reset my progress'}},5000);return}
+  const keep={goal:study.stats.goal,prefs:study.stats.prefs};const fresh=blankStudy();fresh.stats.goal=keep.goal||30;if(keep.prefs)fresh.stats.prefs=keep.prefs;fresh.plan=study.plan;study=fresh;saveStudy();
+  if(window.resetDone)resetDone();drawToolsNav();toast('Your progress has been reset.');settingsPage()};
+}
 window.toolRoute=async function(h,same){
  if(test&&h!=='tests'&&!test.finished){clearInterval(test.timer)}
- const pages={cards:cardsPage,tests:testsPage,long:()=>longPage(),progress:progressPage,planner:plannerPage,exams:examsPage,groups:groupsPage,pro:()=>proPage(false),'pro-success':()=>proPage(true)};
+ const pages={cards:cardsPage,tests:testsPage,long:()=>longPage(),progress:progressPage,planner:plannerPage,exams:examsPage,groups:groupsPage,pro:()=>proPage(false),'pro-success':()=>proPage(true),settings:settingsPage};
  const fn=pages[h]||(h.startsWith('class-')?()=>classPage(h.slice(6)):h.startsWith('long-')?()=>longItem(h.slice(5)):null);
- markTool(h);
+ markTool(h);const sb2=document.getElementById('setbtn');if(sb2)sb2.classList.toggle('on',h==='settings');const pb=document.getElementById('probtn');if(pb)pb.classList.toggle('on',h==='pro'||h==='pro-success');
  if(!fn)return false;
  cur=curT=null;solo(true);markTab('');document.body.style.setProperty('--c','#16181d');main.style.maxWidth='1000px';
  main.innerHTML='<p>Loading…</p>';await fn();stagger(main);if(!same)animate();window.scrollTo(0,0);return true;
