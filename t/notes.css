@@ -13,7 +13,7 @@ a{color:inherit}button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--c);outline-offset:2px}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:150px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-
+.sitefoot{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;padding:22px 16px 34px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}.sitefoot a{color:var(--mute)}@media print{.sitefoot{display:none}}
 
 .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
 .bar{display:flex;align-items:center;gap:14px;padding:10px max(3vw,14px);flex-wrap:wrap}

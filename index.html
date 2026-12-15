@@ -21,7 +21,7 @@ a{color:inherit}button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--c);outline-offset:2px}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:150px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+.sitefoot{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;padding:22px 16px 34px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}.sitefoot a{color:var(--mute)}@media print{.sitefoot{display:none}}</style></head><body>
 
 <style>
 .top{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
@@ -62,7 +62,7 @@ main{padding:28px clamp(16px,4vw,56px) 80px;max-width:900px}
 @media(max-width:860px){.wrap{display:block}aside{position:static;height:auto;border-right:0;border-bottom:1px solid var(--line);display:none}aside.open{display:block}.sidebtn{display:flex;margin:12px max(3vw,14px) 0;height:44px;align-items:center;gap:8px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--soft);cursor:pointer;font-weight:700}}
 </style>
 <button class="sidebtn" id="sidebtn" aria-expanded="false">☰ Topics in this subject</button>
-<div class="wrap"><aside id="side"></aside><main id="main"><p>Loading your notes…</p></main></div>
+<div class="wrap"><aside id="side"></aside><main id="main"><p>Loading your notes…</p></main></div><footer class="sitefoot"><span>© 2026 Sixthwise</span><a href="legal/terms.html">Terms</a><a href="legal/privacy.html">Privacy</a><a href="legal/refunds.html">Refunds and cancellation</a><a href="legal/contact.html">Contact</a></footer>
 
 <style>
 .home h1{font-size:clamp(32px,5vw,50px);margin:6px 0 10px}
@@ -1081,7 +1081,7 @@ function proPage(success){
  <table class="tbl cmp"><tr><th></th><th>Free</th><th>Pro</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${cell(r[1])}</td><td>${cell(r[2])}</td></tr>`).join('')}</table>
  <div class="pbtns">${!sub?`<button class="btn primary big" id="ptrial">Try Pro free for 7 days</button><p class="ahint">No card needed. Nothing is charged, and it ends by itself after 7 days.</p>`:''}${pro&&sub&&sub.status==='trialing'&&!sub.stripe_subscription&&pay?`<button class="btn primary big" id="pbuy">Upgrade to Pro · ${esc(price)}</button><p class="ahint">Upgrading ends your free trial straight away: your first paid month starts today. To use the rest of your trial first, upgrade on its last day.</p>`:pro?(sub&&sub.stripe_subscription?`<button class="btn" id="pmanage">Manage or cancel subscription</button><p class="ahint">Opens Stripe's secure billing page: cancel (Pro stays on until the end of the month you've paid for), change your card or download invoices.</p>`:''):(pay?`<button class="btn primary big" id="pbuy">Upgrade to Pro · ${esc(price)}</button>`:'<p class="amsg">Payments aren\'t switched on yet. Check back soon!</p>')}</div>
  ${!pro&&pay&&/test_/.test(pay)?`<p class="ahint">⚠ Test mode: no real money is taken. Use card number 4242 4242 4242 4242, any future expiry date and any 3-digit CVC.</p>`:''}
- <p class="ahint">Payments are handled securely by Stripe; this site never sees your card details.</p></section>`;
+ <p class="ahint">Payments are handled securely by Stripe; this site never sees your card details. By subscribing you agree to our <a href="legal/terms.html" target="_blank">terms</a>. Cancel any time; see <a href="legal/refunds.html" target="_blank">refunds and cancellation</a> and our <a href="legal/privacy.html" target="_blank">privacy policy</a>.</p></section>`;
  const tb=$('#ptrial');if(tb)tb.onclick=async()=>{if(!me){openAuth('signup');return}tb.disabled=true;const {error}=await sb.rpc('start_trial');if(error){tb.disabled=false;showErr("Couldn't start the trial",error);return}await refreshSub();toast('Your 7-day Pro trial has started. Enjoy!',5000);proPage(false)};
  const pm=$('#pmanage');if(pm)pm.onclick=async()=>{pm.disabled=true;pm.textContent='Opening billing page…';
   try{const {data,error}=await sb.functions.invoke('create-portal-session',{method:'POST'});if(error||!data||!data.url)throw error||new Error(data&&data.error||'No link');location.href=data.url}
