@@ -438,7 +438,7 @@ function home(){
 function subject(s){
  solo(true);document.body.style.setProperty('--c',s.col);main.style.maxWidth='1100px';markTab('');
  main.innerHTML=`<section class="ov"><div class="crumb"><a href="#home">All subjects</a></div><h1>${esc(s.name)}</h1><p class="lede">Choose your exam board. Your board and specification code are on your exam timetable or past papers.</p>
- <div class="bgrid">${s.specs.map(p=>`<div class="bcard ${p.ready?'ok':''}"><h3>${esc(p.board)}</h3><p>${p.code?'Specification '+esc(p.code):'A level'}${p.ready?` · ${p.nt} topics · ${p.nq} questions`:''}</p>${p.ready?`<div class="row"><a class="btn primary" href="#${p.id}">Open</a><button class="btn" data-pin="${p.id}">${pins.includes(p.id)?'✓ In my subjects':'Add to my subjects'}</button></div>`:'<span class="soon">Coming soon</span>'}</div>`).join('')}</div></section>`;
+ <div class="bgrid">${s.specs.map(p=>`<div class="bcard ${p.ready?'ok':''}"><h3>${esc(p.board)}</h3><p>${p.code?'Specification '+esc(p.code):'A level'}${p.ready?` · ${p.nt} topics · ${p.nq} questions`:''}</p>${p.ready?`<div class="row"><a class="btn primary" href="#${p.id}">Open</a><button class="btn" data-pin="${p.id}">${pins.includes(p.id)?'Remove this subject':'Add to my subjects'}</button></div>`:'<span class="soon">Coming soon</span>'}</div>`).join('')}</div></section>`;
  main.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{togglePin(b.dataset.pin);subject(s)});
 }
 function togglePin(id){
@@ -465,7 +465,7 @@ function sidebar(p,d){
 function overview(p,d){
  main.style.maxWidth='1100px';
  main.innerHTML=`<section class="ov"><div class="crumb"><a href="#subj-${p.s.slug}">${esc(p.s.name)}</a> · ${esc(p.board)}${p.code?' · '+esc(p.code):''}</div>
- <div class="th"><h1>${esc(p.s.name)}</h1><div class="thbtns"><button class="pin ${pins.includes(p.id)?'on':''}" id="pinb">${pins.includes(p.id)?'✓ In my subjects':'Add to my subjects'}</button><a class="pin" style="display:inline-flex;align-items:center;text-decoration:none" href="#subj-${p.s.slug}">Change board</a><button class="pin" id="offb">${(study.plan.offline||[]).includes(p.id)?'✓ Saved offline':'Save for offline'+(isPro()?'':' (Pro)')}</button></div></div>
+ <div class="th"><h1>${esc(p.s.name)}</h1><div class="thbtns"><button class="pin ${pins.includes(p.id)?'on':''}" id="pinb">${pins.includes(p.id)?'Remove this subject':'Add to my subjects'}</button><a class="pin" style="display:inline-flex;align-items:center;text-decoration:none" href="#subj-${p.s.slug}">Change board</a><button class="pin" id="offb">${(study.plan.offline||[]).includes(p.id)?'✓ Saved offline':'Save for offline'+(isPro()?'':' (Pro)')}</button></div></div>
  <p class="lede">${esc(p.board)} · ${p.nt} topics · ${p.nq} questions · ${pct(p)}% revised</p>
  <div class="ovgrid">${d.years.map(y=>`<div><h3>${esc(y.y)}</h3><ol start="${y.topics[0].i+1}">${y.topics.map(t=>`<li><a href="#${t.key}">${done[t.key]?'✓ ':''}${esc(t.t)}</a> <small>· ${t.q.length} Qs</small></li>`).join('')}</ol></div>`).join('')}</div></section>`;
  $('#pinb').onclick=()=>{togglePin(p.id);overview(p,d)};
