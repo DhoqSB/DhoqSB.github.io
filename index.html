@@ -399,10 +399,13 @@ let done=LS.get('rev-done',{});
 const save=()=>{LS.set('rev-done',done);window.syncDone&&syncDone()};
 window.resetDone=()=>{done={};save()};
 const setDone=d=>{done=d;LS.set('rev-done',done)};
-const setPins=a=>{pins=a;LS.set('rev-pins2',pins);tabs()};
+// A "subj-x" pin is a placeholder for a subject whose board isn't chosen yet. Once a board of that subject is pinned, the placeholder goes.
+const cleanPins=a=>{const have=new Set(a.filter(id=>SPEC[id]).map(id=>'subj-'+SPEC[id].s.slug));return a.filter((id,i)=>a.indexOf(id)===i&&!have.has(id))};
+const setPins=a=>{const c=cleanPins(a);pins=c;LS.set('rev-pins2',pins);tabs();if(c.length!==a.length&&window.syncPins)syncPins()};
 let pins=LS.get('rev-pins2',[]);
 const SPEC={},SUBJ={};
 CAT.cat.forEach(s=>{SUBJ[s.slug]=s;s.specs.forEach(p=>{p.s=s;SPEC[p.id]=p})});
+{const c=cleanPins(pins);if(c.length!==pins.length){pins=c;LS.set('rev-pins2',pins)}}
 const cache={};window.__cache=cache;
 const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const math=el=>{if(window.renderMathInElement)try{renderMathInElement(el,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(e){}};
@@ -438,7 +441,10 @@ function subject(s){
  <div class="bgrid">${s.specs.map(p=>`<div class="bcard ${p.ready?'ok':''}"><h3>${esc(p.board)}</h3><p>${p.code?'Specification '+esc(p.code):'A level'}${p.ready?` · ${p.nt} topics · ${p.nq} questions`:''}</p>${p.ready?`<div class="row"><a class="btn primary" href="#${p.id}">Open</a><button class="btn" data-pin="${p.id}">${pins.includes(p.id)?'✓ In my subjects':'Add to my subjects'}</button></div>`:'<span class="soon">Coming soon</span>'}</div>`).join('')}</div></section>`;
  main.querySelectorAll('[data-pin]').forEach(b=>b.onclick=()=>{togglePin(b.dataset.pin);subject(s)});
 }
-function togglePin(id){pins=pins.includes(id)?pins.filter(x=>x!==id):[...pins,id];LS.set('rev-pins2',pins);tabs();window.syncPins&&syncPins()}
+function togglePin(id){
+ if(pins.includes(id))pins=pins.filter(x=>x!==id);
+ else{const ph=SPEC[id]?'subj-'+SPEC[id].s.slug:null,i=ph?pins.indexOf(ph):-1;pins=i>=0?pins.map(x=>x===ph?id:x):[...pins,id]}
+ pins=cleanPins(pins);LS.set('rev-pins2',pins);tabs();window.syncPins&&syncPins()}
 
 async function load(id,quiet){
  if(cache[id]){if(window.mergePro)await mergePro(id,cache[id]);return cache[id]}
