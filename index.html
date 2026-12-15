@@ -3,7 +3,7 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><script>try{var p=JSON.parse(localStorage.getItem("rev-prefs")||"{}"),r=document.documentElement;if(p.theme&&p.theme!=="system")r.dataset.theme=p.theme;if(p.size)r.dataset.size=p.size;if(p.space==="r")r.classList.add("roomy");if(p.motion==="less")r.classList.add("calm");if(p.streak==="off")r.classList.add("nostreak")}catch(e){}</script>
 <title>Sixthwise · A-level revision notes, questions and tests</title><meta name="description" content="Free A-level revision notes, worked examples and practice questions for your exact exam board, with flashcards, tests and a revision planner.">
 <meta name="claude:search" content="An A-level revision website covering subjects across the AQA, OCR, Pearson Edexcel and Eduqas exam boards, with free accounts. Sign up with an email and password, then a short quiz asks your year, your subjects and your exam boards and pins them as tabs; revised ticks sync across devices. Each specification has Year 1 and Year 2 topic notes with subtopics that slide down in the sidebar, in-depth explanations, step-by-step worked examples with hideable solutions, exam tips, and practice questions that open a pop-up with the answer and full method. Smooth animations when switching tabs and topics, a back button, search and coloured subject tabs.">
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://wvcjomdrnpbznzdjuaxv.supabase.co" crossorigin><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"></noscript>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
@@ -384,7 +384,9 @@ html.nostreak .streak{display:none!important}
 const $=s=>document.querySelector(s);
 const stagger=root=>root.querySelectorAll('.cards,.sgrid,.bgrid,.qgrid,.ovgrid,.res,.opts,.subs').forEach(g=>[...g.children].forEach((c,i)=>c.style.setProperty('--i',i)));
 let animT,prevKey='';
-function animate(dir){main.classList.remove('enter','fwd','bwd');void main.offsetWidth;stagger(main);main.classList.add('enter');if(dir)main.classList.add(dir);clearTimeout(animT);animT=setTimeout(()=>main.classList.remove('enter','fwd','bwd'),1100)}
+// No entrance animation on the first load: the page should simply appear. Animations start once the user moves between pages.
+let userNav=false;addEventListener('hashchange',()=>{userNav=true},{once:true});
+function animate(dir){if(!userNav){stagger(main);return}main.classList.remove('enter','fwd','bwd');void main.offsetWidth;stagger(main);main.classList.add('enter');if(dir)main.classList.add(dir);clearTimeout(animT);animT=setTimeout(()=>main.classList.remove('enter','fwd','bwd'),1100)}
 const main=$('#main'),side=$('#side'),dlg=$('#dlg');
 const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 // ---------- settings (saved on this device and synced with the account) ----------
