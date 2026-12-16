@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><script>try{var p=JSON.parse(localStorage.getItem("rev-prefs")||"{}"),r=document.documentElement;if(p.theme&&p.theme!=="system")r.dataset.theme=p.theme;if(p.size)r.dataset.size=p.size;if(p.space==="r")r.classList.add("roomy");if(p.motion==="less")r.classList.add("calm");if(p.streak==="off")r.classList.add("nostreak")}catch(e){}</script>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest"><script>try{var p=JSON.parse(localStorage.getItem("rev-prefs")||"{}"),r=document.documentElement;if(p.theme&&p.theme!=="system")r.dataset.theme=p.theme;if(p.size)r.dataset.size=p.size;if(p.space==="r")r.classList.add("roomy");if(p.motion==="less")r.classList.add("calm");if(p.motion==="on")r.classList.add("motion-on");if(p.streak==="off")r.classList.add("nostreak")}catch(e){}</script>
 <title>Sixthwise · A-level revision notes, questions and tests</title><meta name="description" content="Free A-level revision notes, worked examples and practice questions for your exact exam board, with flashcards, tests and a revision planner.">
 <meta name="claude:search" content="An A-level revision website covering subjects across the AQA, OCR, Pearson Edexcel and Eduqas exam boards, with free accounts. Sign up with an email and password, then a short quiz asks your year, your subjects and your exam boards and pins them as tabs; revised ticks sync across devices. Each specification has Year 1 and Year 2 topic notes with subtopics that slide down in the sidebar, in-depth explanations, step-by-step worked examples with hideable solutions, exam tips, and practice questions that open a pop-up with the answer and full method. Smooth animations when switching tabs and topics, a back button, search and coloured subject tabs.">
 <link rel="preconnect" href="https://cdnjs.cloudflare.com"><link rel="preconnect" href="https://cdn.jsdelivr.net"><link rel="preconnect" href="https://wvcjomdrnpbznzdjuaxv.supabase.co" crossorigin><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css" media="print" onload="this.media='all'"><noscript><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css"></noscript>
@@ -20,7 +20,7 @@ h1,h2,h3,h4,.brand{font-family:Lexend,system-ui,sans-serif;line-height:1.15;text
 a{color:inherit}button,input{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--c);outline-offset:2px}
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}html{scroll-padding-top:150px}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){html:not(.motion-on) *,html:not(.motion-on) *::before,html:not(.motion-on) *::after{animation:none!important;transition:none!important}}
 .sitefoot{display:flex;flex-wrap:wrap;gap:6px 18px;justify-content:center;padding:22px 16px 34px;border-top:1px solid var(--line);color:var(--mute);font-size:14px}.sitefoot a{color:var(--mute)}@media print{.sitefoot{display:none}}</style></head><body>
 
 <style>
@@ -398,9 +398,12 @@ const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}
 // ---------- settings (saved on this device and synced with the account) ----------
 const PREF_DEF={theme:'system',size:'m',space:'n',motion:'auto',sol:'hide',streak:'on',newcards:15};
 let prefs=Object.assign({},PREF_DEF,LS.get('rev-prefs',{}));
-function applyPrefs(){const r=document.documentElement;if(prefs.theme==='system')delete r.dataset.theme;else r.dataset.theme=prefs.theme;r.dataset.size=prefs.size;r.classList.toggle('roomy',prefs.space==='r');r.classList.toggle('calm',prefs.motion==='less');r.classList.toggle('nostreak',prefs.streak==='off');
+function applyPrefs(){const r=document.documentElement;if(prefs.theme==='system')delete r.dataset.theme;else r.dataset.theme=prefs.theme;r.dataset.size=prefs.size;r.classList.toggle('roomy',prefs.space==='r');r.classList.toggle('calm',prefs.motion==='less');r.classList.toggle('motion-on',prefs.motion==='on');r.classList.toggle('nostreak',prefs.streak==='off');
  const tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content=getComputedStyle(document.body||r).backgroundColor||'#121417'}
 applyPrefs();
+// Animations: 'auto' follows the device's "reduce motion" setting, 'on' overrides it, 'less' turns them down.
+const deviceLessMotion=()=>{try{return matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){return false}};
+const lessMotion=()=>prefs.motion==='less'||(prefs.motion!=='on'&&deviceLessMotion());
 let done=LS.get('rev-done',{});
 // carry over ticks from the first version of the site
 {let ch=false;for(const k of Object.keys(done)){if(CAT.mig[k]&&!done[CAT.mig[k]]){done[CAT.mig[k]]=1;ch=true}}if(ch)LS.set('rev-done',done)}
@@ -510,7 +513,7 @@ function openQ(i){
  $('#dp').disabled=i===0;$('#dn').disabled=i===curT.q.length-1;
  math($('#dbody'));const db=$('#dbody');db.classList.remove('swap');void db.offsetWidth;db.classList.add('swap');if(!dlg.open)dlg.showModal();$('#dbody').scrollTop=0;dlg.scrollTop=0;
 }
-const softClose=d=>{if(!d.open||d.classList.contains('closing')||d.classList.contains('forced'))return;if(matchMedia('(prefers-reduced-motion: reduce)').matches){d.close();return}d.classList.add('closing');setTimeout(()=>{d.classList.remove('closing');d.close()},170)};window.softClose=softClose;
+const softClose=d=>{if(!d.open||d.classList.contains('closing')||d.classList.contains('forced'))return;if(lessMotion()){d.close();return}d.classList.add('closing');setTimeout(()=>{d.classList.remove('closing');d.close()},170)};window.softClose=softClose;
 $('#dx').onclick=()=>softClose(dlg);
 $('#dp').onclick=()=>qi>0&&openQ(qi-1);
 $('#dn').onclick=()=>curT&&qi<curT.q.length-1&&openQ(qi+1);
@@ -1320,7 +1323,7 @@ async function settingsPage(){
  ${seg('theme',[['system','Match my device'],['light','☀ Light'],['dark','☾ Dark']],'Theme')}
  ${seg('size',[['s','Smaller'],['m','Normal'],['l','Larger'],['xl','Largest']],'Text size','Makes notes and questions bigger or smaller.')}
  ${seg('space',[['n','Normal'],['r','Roomy']],'Line spacing','Roomy spreads lines of notes further apart, which some people find easier to read.')}
- ${seg('motion',[['auto','Normal'],['less','Reduced']],'Animations','Reduced turns off moving and sliding effects.')}
+ ${seg('motion',[['auto','Match my device'],['on','On'],['less','Reduced']],'Animations',deviceLessMotion()?'This device is set to reduce animations, so "Match my device" turns them down. Choose On to have them anyway.':'Reduced turns off moving and sliding effects.')}
  </div>
  <div class="tcard"><h2>Studying</h2>
  ${seg('sol',[['hide','Hidden until I tap'],['show','Always shown']],'Worked example solutions','Hiding them lets you try each example first.')}
