@@ -1,3 +1,4 @@
+@font-face{font-family:Lexend;font-weight:500;font-display:swap;src:url(/fonts/lexend-latin-500-normal.woff2) format("woff2")}@font-face{font-family:Lexend;font-weight:700;font-display:swap;src:url(/fonts/lexend-latin-700-normal.woff2) format("woff2")}@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-display:swap;src:url(/fonts/atkinson-hyperlegible-latin-400-normal.woff2) format("woff2")}@font-face{font-family:"Atkinson Hyperlegible";font-weight:400;font-style:italic;font-display:swap;src:url(/fonts/atkinson-hyperlegible-latin-400-italic.woff2) format("woff2")}@font-face{font-family:"Atkinson Hyperlegible";font-weight:700;font-display:swap;src:url(/fonts/atkinson-hyperlegible-latin-700-normal.woff2) format("woff2")}
 
 /* VOICE: friendly, clear study-guide voice; dense facts, generous air.
    IDEA: a ring-binder of revision notes with coloured divider tabs per subject.
@@ -126,6 +127,84 @@ dialog::backdrop{background:rgba(10,12,16,.55)}
 .df button:disabled{opacity:.4;cursor:default}
 
 
+/* ---------- round 3 fixes (16 Dec) ---------- */
+/* subject colour used for text and focus: lighter in dark mode so it is readable (contrast 4.5:1+) */
+body{--ct:var(--c)}
+:root[data-theme=dark] body{--ct:color-mix(in srgb,var(--c) 42%,#fff)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) body{--ct:color-mix(in srgb,var(--c) 42%,#fff)}}
+:focus-visible{outline:3px solid var(--ct)!important;outline-offset:2px;box-shadow:0 0 0 6px var(--bg)}
+.dh :focus-visible,.card:focus-visible,.bcard.ok :focus-visible{outline-color:#fff!important;box-shadow:0 0 0 6px #000}
+.notes h3,.ovgrid h3,.crumb a{color:var(--ct)}
+.tick{color:var(--ct);border-color:var(--ct)}.tick.ok{color:#fff}
+.solbtn{color:var(--ct);border-color:var(--ct);font-size:15px;min-height:40px;padding:6px 14px}
+aside .subs button.cur{color:var(--ct)}aside .subs{border-left-color:var(--ct)}
+.fig .a{stroke:var(--ct)}.fig text.ac{fill:var(--ct)}.fig .aah{fill:var(--ct)}.fig .adot{fill:var(--ct)}
+.btn.ok{border-color:light-dark(#2b8a3e,#69db7c);color:light-dark(#2b8a3e,#8ce99a)!important}
+.btn.bad{border-color:light-dark(#c92a2a,#ff8787);color:light-dark(#c92a2a,#ffa8a8)!important}
+.grade small{opacity:1;font-size:13px}
+.verdict.ok{color:light-dark(#2b8a3e,#8ce99a)}.verdict.bad{color:light-dark(#c92a2a,#ffa8a8)}
+.timer.low{color:light-dark(#c92a2a,#ffa8a8)}
+/* text size also applies to pop-ups, the header and the tools row */
+html[data-size=s] dialog>*{zoom:.9}html[data-size=l] dialog>*{zoom:1.12}html[data-size=xl] dialog>*{zoom:1.25}
+html[data-size=l] .top .bar>*,html[data-size=l] .tabs>*,html[data-size=l] .tools>*,html[data-size=l] .sitefoot,html[data-size=l] #sidebtn{zoom:1.08}
+html[data-size=xl] .top .bar>*,html[data-size=xl] .tabs>*,html[data-size=xl] .tools>*,html[data-size=xl] .sitefoot,html[data-size=xl] #sidebtn{zoom:1.15}html[data-size=xl] #setbtn .long,html[data-size=xl] #back .long,html[data-size=xl] #homebtn .long,html[data-size=l] #setbtn .long{display:none}html[data-size=xl] .brand span{display:none}
+html.roomy dialog .db,html.roomy dialog .qbody,html.roomy .fcard{line-height:1.85}
+/* maths: bigger inline fractions in questions and flashcards, and no breaks in the middle of an expression */
+.dq .katex,.da .katex,.de .katex,.qcard .katex,.fcard .katex,.tq .katex{font-size:1.14em}
+.katex{white-space:nowrap}.katex-display .katex{white-space:normal}
+html.mathsans .katex .mathnormal,html.mathsans .katex .mord:not(.mathbf),html.mathsans .katex .mathrm{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+/* headings land below the sticky header after a jump */
+html{scroll-padding-top:calc(var(--hdr,150px) + 14px)}main [id],.notes h3{scroll-margin-top:calc(var(--hdr,150px) + 14px)}
+/* wide tables, code and diagrams: scroll sideways, with a hint */
+.hs{position:relative}.hs>.hsin{overflow-x:auto;-webkit-overflow-scrolling:touch}
+.hs .hsin>table,.hs .hsin>pre{margin:0}
+.hs.more::after{content:"";position:absolute;top:0;right:0;bottom:0;width:34px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--bg));border-radius:0 10px 10px 0}
+.hs.more.end::after{display:none}
+.hshint{font-size:13px;color:var(--mute);margin:2px 0 4px;display:flex;align-items:center;gap:6px}
+.hs .hsin::-webkit-scrollbar{height:8px}.hs .hsin::-webkit-scrollbar-thumb{background:var(--line);border-radius:8px}
+.fig figcaption .zoomhint{display:block;font-size:13px;margin-top:2px}
+@media(max-width:600px){.fig{padding:10px;overflow-x:auto}.fig svg{min-width:540px}.fig figcaption{position:sticky;left:0}}
+/* long answers: wider, normal-weight writing box with the question kept in view */
+.long .fl{max-width:none}.long textarea,.long .ltext{font-weight:400!important;font-size:17px!important;min-height:260px}.long .lplan textarea{min-height:90px}
+@media(min-width:760px) and (min-height:700px){.long .tq.qpin{position:sticky;top:calc(var(--hdr,0px) + 8px);z-index:3;max-height:32vh;overflow:auto;background:var(--bg);box-shadow:0 8px 18px -14px rgba(0,0,0,.5)}}
+.lplan summary{cursor:pointer;font-weight:700}
+/* sign-up box: Create account button always visible */
+.aform .stickgo{position:sticky;bottom:-22px;margin:0 -22px -22px;padding:10px 22px 16px;background:var(--bg);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;z-index:2}
+.aform .agechk{flex-direction:row!important;align-items:flex-start;gap:10px!important;font-weight:400!important;font-size:14.5px!important}.aform .agechk input{width:20px;height:20px;flex:none;margin-top:2px}
+.aform input[aria-invalid=true]{border-color:#e03131;box-shadow:0 0 0 1px #e03131}
+.aform{gap:10px}.aform input{height:44px}
+.lockpv{text-align:left;max-width:900px;margin:0 auto}.lockpv .notes{position:relative}.lockpv .notes::after{content:"";display:block;height:80px;margin-top:-80px;position:relative;background:linear-gradient(to bottom,transparent,var(--bg))}
+.lockpv .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}.lockpv .btn{color:var(--ink)}.lockpv .gatebox{border:2px solid var(--line);border-radius:16px;padding:20px 22px;margin:18px 0;background:var(--soft)}.lockpv .gatebox ul{margin:6px 0 10px}
+.lk{font-size:.85em;opacity:.8}
+/* phones: smaller header (search behind a button), bigger tap targets */
+#sbtn{display:none}
+@media(max-width:600px){
+ #sbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);order:2;flex:none;cursor:pointer}
+ .top:not(.searching) .find{display:none}
+ #back,#homebtn,#setbtn,#probtn,#acct{height:44px!important}#setbtn{min-width:44px;justify-content:center}
+ .tabs{padding-top:4px!important;padding-bottom:6px!important;gap:6px!important}.tabs a{min-height:40px!important;padding:0 14px!important}
+ .tools{padding:2px 0 6px!important}.tools a{min-height:44px;display:inline-flex;align-items:center}
+ .bar{padding:8px 10px 6px!important;gap:5px!important}#acct{padding:0 10px!important;font-size:14px}#probtn{padding:0 9px!important}
+}
+.fcbtns .grade{flex:1 1 calc(25% - 8px);min-width:72px}
+@media(max-width:420px){.fcbtns{display:grid;grid-template-columns:1fr 1fr}}
+.fc .tcard .btn.primary,#dstart{margin-top:14px}
+.qcard.hid .hidt{display:block;font-weight:400;font-size:14px;margin-top:2px}
+.prohelp{display:flex;flex-direction:column;gap:10px}
+.kbhelp td:first-child{white-space:nowrap;font-weight:700}
+.heatwrap{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.heatleg{display:flex;align-items:center;gap:4px;font-size:13px;color:var(--mute);margin-top:8px}.heatleg i{width:14px;height:14px;border-radius:3px;display:inline-block;background:var(--line)}.heatleg .l1{background:#b2f2bb}.heatleg .l2{background:#51cf66}.heatleg .l3{background:#2b8a3e}
+.heatdays{display:grid;grid-template-columns:repeat(14,1fr);gap:4px;max-width:420px;font-size:11px;color:var(--mute);text-align:center;margin-bottom:2px}
+.paper{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:8px 12px;align-items:center;padding:6px 0;border-top:1px dashed var(--line)}.paper input{min-height:44px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--soft);color:var(--ink)}
+.paper small{display:block;color:var(--mute)}
+.sugg{font-size:13px;color:var(--mute)}
+.srch-f{display:flex;gap:6px;flex-wrap:wrap;margin:-14px 0 14px}.srch-f button{min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-weight:700;color:var(--ink)}.srch-f button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.res a:focus-visible{outline-offset:0}
+.tools a{position:relative;gap:5px}.visually-hidden{position:absolute!important;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.pfaq{max-width:760px}.pfaq details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}.pfaq summary{font-weight:700;cursor:pointer}
+.pbtns .ahint{margin-top:12px}
+.selfq{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
+
+
 /* ---------- study tools ---------- */
 .rev{border:1px solid var(--line);border-radius:10px;padding:8px 12px;margin:6px 0}.rev summary{cursor:pointer;font-weight:700}#qans{animation:dropIn .3s var(--ease)}
 .tools{display:flex;gap:4px;align-items:center;overflow-x:auto;padding:6px 0 2px;scrollbar-width:none}
@@ -178,7 +257,7 @@ a.stat:hover{transform:translateY(-3px)}.stat b{font:700 24px Lexend,sans-serif}
 @media(min-width:900px){.qgrid{grid-template-columns:1fr 1fr}}.code{font:700 18px ui-monospace,monospace;letter-spacing:.12em}
 .pro .cmp{max-width:640px}.pbtns{margin:20px 0}.pbuys{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}.pbuys .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:200px}.pbuys .btn small{font-weight:400;opacity:.85}
 .long textarea,.ltext{width:100%;box-sizing:border-box;font:inherit;line-height:1.55;padding:12px;border:1px solid var(--line);border-radius:10px;resize:vertical;background:var(--bg);color:inherit}.pts .chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;line-height:1.45}.pts .chk input{margin-top:4px;flex:none}.lv td{vertical-align:top}.lv td:nth-child(2){white-space:nowrap}.litems{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.litem{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;background:var(--bg)}.litem:hover{border-color:var(--c)}.litem small{display:block;color:var(--mute)}.litem b{display:block;margin:4px 0}.model{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px}.model summary{font-weight:700;cursor:pointer}.offl{padding-left:18px}.offl li{margin:4px 0}.pprio{display:grid;gap:8px 16px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.tview td.low{color:#c92a2a;font-weight:700}.trialb{margin-left:8px}
-[hidden]{display:none!important}.skip{position:absolute;left:-9999px;top:8px;z-index:300;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;border:0;font:inherit}.skip:focus{left:8px}@media(max-height:560px){header.top{position:static!important}}.notes p,.notes li{max-width:75ch}@media(hover:none){.kbd{display:none!important}}#toast.on{pointer-events:auto;cursor:pointer}@media(max-width:600px){#toast{bottom:auto;top:10px}}.fig svg{cursor:zoom-in}#figdlg{width:min(1100px,96vw);max-height:92vh;padding:0;border:0;border-radius:14px}#figdlg .fz{overflow:auto;max-height:80vh;padding:12px}#figdlg .fz svg{width:1000px;max-width:none;height:auto}#figdlg .fig{margin:0;border:0}.tools{padding-left:4px}.tools .streak{margin-left:0;margin-right:6px;order:-1}@media(max-width:600px){#homedash .dash{grid-template-columns:1fr 1fr!important;gap:8px}#homedash .stat{padding:10px 12px}#homedash .stat b{font-size:20px}}th.sortable{cursor:pointer;text-decoration:underline dotted}.planbad{margin-top:10px}
+[hidden]{display:none!important}.skip{position:absolute;left:-9999px;top:8px;z-index:300;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;border:0;font:inherit}.skip:focus{left:8px}@media(max-height:560px){header.top{position:static!important}}.notes p,.notes li{max-width:75ch}@media(hover:none),(pointer:coarse){.kbd{display:none!important}}#toast.on{pointer-events:auto;cursor:pointer}@media(max-width:600px){#toast{bottom:auto;top:10px}}.fig svg{cursor:zoom-in}#figdlg{width:min(1100px,96vw);max-height:92vh;padding:0;border:0;border-radius:14px}#figdlg .fz{overflow:auto;max-height:80vh;padding:12px}#figdlg .fz svg{width:1000px;max-width:none;height:auto}#figdlg .fig{margin:0;border:0}.tools{padding-left:4px}.tools .streak{margin-left:0;margin-right:6px;order:-1}@media(max-width:600px){#homedash .dash{grid-template-columns:1fr 1fr!important;gap:8px}#homedash .stat{padding:10px 12px}#homedash .stat b{font-size:20px}}th.sortable{cursor:pointer;text-decoration:underline dotted}.planbad{margin-top:10px}
 #rdlg{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink)}#rdlg::backdrop{background:rgba(10,12,16,.55)}
 main{margin-inline:auto;width:100%;box-sizing:border-box}
 .printans{display:none}
@@ -254,7 +333,7 @@ aside a b.ok{animation:pop .35s var(--spring)}
 /* dialogs */
 dialog[open]{animation:popIn .28s var(--ease)}
 /* Phone keyboards cover the bottom of the screen without making "100vh" smaller, so size boxes to the visible area (--vvh, set from visualViewport) and let them scroll inside */
-dialog{max-height:min(90vh,calc(var(--vvh,100dvh) - 24px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+dialog{max-height:min(90vh,calc(var(--vvh,100dvh) - 24px));overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
 @media(max-width:600px){dialog:modal{margin:8px auto auto;top:var(--vvtop,0px);bottom:auto;max-height:calc(var(--vvh,100dvh) - 16px)}}
 dialog[open]::backdrop{animation:fadeIn .25s ease}
 dialog.closing{animation:fadeOut .18s ease forwards}
@@ -294,7 +373,7 @@ dialog.closing{animation:fadeOut .18s ease forwards}
 html[data-size=s] main,html[data-size=s] #side{zoom:.9}html[data-size=l] main,html[data-size=l] #side{zoom:1.12}html[data-size=xl] main,html[data-size=xl] #side{zoom:1.25}
 html.roomy main{line-height:1.85}html.roomy main li{margin-bottom:.35em}
 html.calm *,html.calm *::before,html.calm *::after{animation:none!important;transition:none!important}
-html.nostreak .streak{display:none!important}
+html.nostreak .streak,html.nostreak .stk{display:none!important}
 .acctcta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--soft);margin:0 0 8px}
 .acctcta>div{flex:1 1 260px}.acctcta span{color:var(--mute);font-size:15px}
 .acctcta .btn{color:var(--ink)}.acctcta .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
