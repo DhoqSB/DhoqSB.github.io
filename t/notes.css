@@ -224,6 +224,10 @@ main.enter .meter i{animation:grow .75s var(--ease) both;animation-delay:.25s}
 .tabs a.on{transform:translateY(-3px);box-shadow:0 -4px 14px -6px var(--tc)}
 .tabs a i{transition:background-color .25s,transform .3s var(--spring)}
 .tabs a.on i{transform:rotate(45deg) scale(.9)}
+/* subject tabs: full rounded pills (16 Dec) */
+.tabs{gap:8px;padding-top:8px;padding-bottom:10px;margin-top:-4px}
+.tabs a{border-radius:999px;border-bottom:1px solid var(--line);padding:0 18px;min-height:42px}
+.tabs a.on{border-color:transparent;transform:translateY(-2px);box-shadow:0 6px 16px -6px var(--tc)}
 /* sidebar */
 aside a{transition:background-color .2s var(--ease),color .2s,padding-left .2s var(--ease)}
 aside a:hover{padding-left:14px}
@@ -318,7 +322,7 @@ html.nostreak .streak{display:none!important}
 .qfoot .btn{color:var(--ink)}
 #toast{user-select:text;line-height:1.4;position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
-@media(max-width:600px){.bar{gap:8px}.brand{font-size:18px}.brand span,#acct .long,#setbtn .long{display:none}#acct{padding:0 14px;order:2}#setbtn,#probtn{order:2}#setbtn,#probtn{height:38px}#setbtn{padding:0 9px}#probtn{padding:0 11px;font-size:14px;letter-spacing:.08em;gap:5px}#probtn .pstar{display:none}.find{order:3;flex:1 1 100%}}
+@media(max-width:600px){.bar{gap:8px}.brand{font-size:18px}.brand span,#acct .long,#setbtn .long,#back .long{display:none}#back{padding:0 12px}#acct{padding:0 14px;order:2}#setbtn,#probtn{order:2}#setbtn,#probtn{height:38px}#setbtn{padding:0 9px}#probtn{padding:0 11px;font-size:14px;letter-spacing:.08em;gap:5px}#probtn .pstar{display:none}.find{order:3;flex:1 1 100%}}
 
 
 .home h1{font-size:clamp(32px,5vw,50px);margin:6px 0 10px}
