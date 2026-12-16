@@ -292,6 +292,8 @@ html.nostreak .streak{display:none!important}
 #adlg::backdrop,#odlg::backdrop{background:rgba(10,12,16,.55)}
 #adlg.forced::backdrop{background:rgba(10,12,16,.82);backdrop-filter:blur(6px)}
 .aform{display:flex;flex-direction:column;gap:12px;padding:18px 22px 22px}
+.oauth{display:flex;flex-direction:column;gap:10px}.obtn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:700}.obtn:hover{border-color:var(--mute)}
+.odiv{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:2px 0}.odiv::before,.odiv::after{content:"";flex:1;height:1px;background:var(--line)}
 .aform label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
 .aform input{height:46px;border:1px solid var(--line);border-radius:10px;padding:0 12px;background:var(--soft);font-size:16px;font-weight:400}
 .atabs{display:grid;grid-template-columns:1fr 1fr;background:var(--soft);border-radius:10px;padding:4px}
