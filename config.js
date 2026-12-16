@@ -1,6 +1,8 @@
 window.SITE_CONFIG = {
   supabaseUrl: "https://wvcjomdrnpbznzdjuaxv.supabase.co",
   supabaseKey: "sb_publishable_27LT039YP7BChKshQu3V3g_KXIJ1DEe",
+  // Sign in with: add "azure" (Microsoft) once it is set up in Supabase.
+  oauth: ["google"],
   // Pro (Stripe, LIVE, Managed Payments: sold through Link; VAT added at checkout).
   paymentLinks: {
     month: "https://buy.stripe.com/8x27sEbJggNY704biic7u00",
