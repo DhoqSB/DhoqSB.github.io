@@ -253,6 +253,9 @@ aside a b.ok{animation:pop .35s var(--spring)}
 .sol:not([hidden]){animation:dropIn .3s var(--ease)}
 /* dialogs */
 dialog[open]{animation:popIn .28s var(--ease)}
+/* Phone keyboards cover the bottom of the screen without making "100vh" smaller, so size boxes to the visible area (--vvh, set from visualViewport) and let them scroll inside */
+dialog{max-height:min(90vh,calc(var(--vvh,100dvh) - 24px));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+@media(max-width:600px){dialog:modal{margin:8px auto auto;top:var(--vvtop,0px);bottom:auto;max-height:calc(var(--vvh,100dvh) - 16px)}}
 dialog[open]::backdrop{animation:fadeIn .25s ease}
 dialog.closing{animation:fadeOut .18s ease forwards}
 @keyframes fadeOut{to{opacity:0;transform:translateY(8px) scale(.97)}}
