@@ -328,6 +328,7 @@ html.nostreak .streak{display:none!important}
 #adlg::backdrop,#odlg::backdrop{background:rgba(10,12,16,.55)}
 #adlg.forced::backdrop{background:rgba(10,12,16,.82);backdrop-filter:blur(6px)}
 .aform{display:flex;flex-direction:column;gap:12px;padding:18px 22px 22px}
+.acctlock{max-width:620px;margin:40px auto;text-align:center}.acctlock h1{font-size:clamp(24px,4vw,34px);margin:10px 0}.lk-ic{font-size:44px}.lk-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}.acctlock .lede{margin:0 auto}
 .lsub{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:3px}
 .oauth{display:flex;flex-direction:column;gap:10px}.obtn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:700}.obtn:hover{border-color:var(--mute)}
 .odiv{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:2px 0}.odiv::before,.odiv::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -355,6 +356,8 @@ html.nostreak .streak{display:none!important}
 .qfoot .btn{color:var(--ink)}
 #toast{user-select:text;line-height:1.4;position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;opacity:0;pointer-events:none;transition:.25s;z-index:100;max-width:90vw}
 #toast.on{opacity:1;transform:translate(-50%,0)}
+@media(max-width:1240px){#setbtn .long{display:none}#setbtn{padding:0 12px}}
+@media(max-width:900px){#acct .long{display:none}.find{min-width:0;flex:1 1 160px}}
 @media(max-width:600px){.bar{gap:8px}.brand{font-size:18px}.brand span,#acct .long,#setbtn .long,#back .long{display:none}#back{padding:0 12px}#acct{padding:0 14px;order:2}#setbtn,#probtn{order:2}#setbtn,#probtn{height:38px}#setbtn{padding:0 9px}#probtn{padding:0 11px;font-size:14px;letter-spacing:.08em;gap:5px}#probtn .pstar{display:none}.find{order:3;flex:1 1 100%}}
 </style>
 <dialog id="adlg" aria-label="Account"></dialog><dialog id="odlg" aria-label="Set up your subjects"></dialog><div id="toast" role="status" aria-live="polite"></div>
@@ -557,12 +560,33 @@ $('#back').onclick=()=>{
  const h=location.hash.slice(1)||'home';
  if(lastD>1&&history.state&&history.state.d>1)history.back();else{try{history.replaceState({d:lastD},'','#'+parentOf(h))}catch(e){location.hash=parentOf(h);return}route()}
 };
+// ---------- what needs an account ----------
+let authReady=false;
+const OPEN_PAGES=new Set(['home','pro','pro-success','settings']);
+function gateFor(h){
+ if(!AUTH_ON||me||OPEN_PAGES.has(h)||h.startsWith('subj-'))return null;
+ const m=h.match(/^(.+)-(\d+)$/);if(m&&SPEC[m[1]])return 'the notes and questions in this topic';
+ if(SPEC[h])return null; // a course's list of topics is free to look at
+ const T={cards:'Flashcards',tests:'Tests',long:'Long answers',progress:'Progress',planner:'the Planner',exams:'Exam dates',groups:'Groups'};
+ if(T[h])return T[h];if(h.startsWith('class-'))return 'this class';if(h.startsWith('long-'))return 'this long-answer question';
+ return null;
+}
+function lockedPage(what){
+ cur=curT=null;solo(true);document.body.style.removeProperty('--c');
+ main.innerHTML=`<section class="acctlock"><div class="lk-ic" aria-hidden="true">🔒</div><h1>Create a free account to open ${esc(what)}</h1>
+ <p class="lede">It's free and takes about 30 seconds. Your subjects, ticks and scores are then saved to your account on every device.</p>
+ <div class="lk-btns"><button class="btn primary" type="button" id="lksu">Sign up free</button><button class="btn" type="button" id="lkli">Log in</button></div>
+ <p class="ahint">Just looking? You can still browse <a href="#home">every subject</a>, see what's in each course and look at <a href="#pro">what Pro adds</a>.</p></section>`;
+ $('#lksu').onclick=()=>openAuth('signup');$('#lkli').onclick=()=>openAuth('login');
+}
 async function route(){
  const h=location.hash.slice(1)||'home';
  const key=h;let dir='';
  {const a=prevKey.match(/^(.+)-(\d+)$/),b=h.match(/^(.+)-(\d+)$/);if(a&&b&&a[1]===b[1]&&SPEC[b[1]])dir=+b[2]>+a[2]?'fwd':'bwd'}
  const same=key===prevKey;prevKey=key;
  $('#back').hidden=h==='home'&&!$('#q').value.trim();
+ {const g=gateFor(h);if(g){if(!authReady){main.innerHTML='<p class="ahint" style="padding:40px 0">Loading…</p>';return}
+  lockedPage(g);markTab('');if(!same){animate();if(!adlg.open){amode='signup';authForm('Create a free account to open '+g+'.');adlg.showModal()}}window.scrollTo(0,0);return}}
  if(window.toolRoute&&await toolRoute(h,same))return;
  if(h.startsWith('subj-')&&SUBJ[h.slice(5)]){cur=curT=null;subject(SUBJ[h.slice(5)]);markTab(h);window.scrollTo(0,0);if(!same)animate();return}
  let m=h.match(/^(.+)-(\d+)$/);let id=m&&SPEC[m[1]]?m[1]:h,ti=m&&SPEC[m[1]]?+m[2]:null;
@@ -645,20 +669,21 @@ window.homeAcctHTML=homeAcctHTML;
 
 // ----- auth dialog -----
 let amode='login',forced=false;
-function forceAuth(){if(forced&&adlg.open)return;forced=true;adlg.classList.add('forced');amode='signup';authForm();if(!adlg.open)adlg.showModal()}
+// Welcome box for people who aren't logged in: shown once per visit and can be closed to look around.
+function forceAuth(){if(adlg.open)return;try{if(sessionStorage.getItem('sw-welcomed'))return;sessionStorage.setItem('sw-welcomed','1')}catch(e){}forced=true;adlg.classList.add('forced');amode='signup';authForm();adlg.showModal()}
 function unforce(){forced=false;adlg.classList.remove('forced')}
 window.openAuth=function(mode){
  if(!AUTH_ON){adlg.innerHTML=`<div class="dh"><h3>Accounts aren't switched on yet</h3><button class="ax" aria-label="Close">×</button></div><div class="db"><p>Log-ins need the site's Supabase keys adding to <code>config.js</code>. Until then everything else works, and your ticks are saved in this browser.</p></div>`;wireX();adlg.showModal();return}
  if(me){accountPanel();return}
  amode=mode||'login';authForm();adlg.showModal();
 };
-function wireX(){adlg.querySelectorAll('.ax').forEach(b=>b.onclick=()=>softClose(adlg))}
+function wireX(){adlg.querySelectorAll('.ax').forEach(b=>b.onclick=()=>{unforce();softClose(adlg)})}
 function authForm(msg,err){
  const keep=$('#aemail')?$('#aemail').value:'',keepU=$('#auser')?$('#auser').value:'';
  const su=amode==='signup',fp=amode==='forgot',np=amode==='newpass';
  const title=su?(forced?'Welcome! Create your free account':'Create your account'):fp?'Reset your password':np?'Choose a new password':(forced?'Welcome back! Log in':'Log in');
- adlg.innerHTML=`<div class="dh"><h3>${title}</h3>${forced?'':'<button class="ax" type="button" aria-label="Close">×</button>'}</div>
- ${forced&&!np&&!fp?'<p class="ahint" style="padding:16px 22px 0">Sign up (or log in) to use Sixthwise. Your subjects and progress are saved to your account, so they follow you to any device.</p>':''}
+ adlg.innerHTML=`<div class="dh"><h3>${title}</h3><button class="ax" type="button" aria-label="Close">×</button></div>
+ ${forced&&!np&&!fp?'<p class="ahint" style="padding:16px 22px 0">A free account opens all the notes, questions and study tools, and saves your progress on every device. Just looking? Close this to browse the subjects first.</p>':''}
  <form class="db aform" id="aform" novalidate>
  ${!np&&!fp?`<div class="atabs" role="tablist"><button type="button" role="tab" aria-selected="${!su}" data-m="login">Log in</button><button type="button" role="tab" aria-selected="${su}" data-m="signup">Sign up</button></div>`:''}
  ${msg?`<p class="amsg ${err?'bad':'ok'}" role="${err?'alert':'status'}">${esc(msg)}</p>`:''}
@@ -844,18 +869,19 @@ if(AUTH_ON){
  sb=window.supabase.createClient(CFG.supabaseUrl,CFG.supabaseKey,{auth:{persistSession:true,detectSessionInUrl:true}});
  sb.auth.onAuthStateChange((ev,session)=>{
   const was=me&&me.id;me=session?session.user:null;
+  if(!authReady){authReady=true;if(!me&&gateFor(location.hash.slice(1)||'home'))setTimeout(route,0)}
   {const em=/error_description=([^&]*)/.exec(location.hash+'&'+location.search);if(em&&!window.__oauthErr){window.__oauthErr=1;let t='';try{t=decodeURIComponent(em[1].replace(/\+/g,' '))}catch(e){}setTimeout(()=>toast('Sign-in didn\'t work'+(t?': '+t.replace(/[.!]?\s*$/,'.'):'.')+' You can also use your email and a password.',8000),300)}}
   if(/access_token|type=recovery|error_description/.test(location.hash))history.replaceState(null,'',location.pathname+'#home');
   if(ev==='PASSWORD_RECOVERY'){amode='newpass';authForm('Choose a new password for your account.');if(!adlg.open)adlg.showModal()}
   if(me){if(forced){unforce();if(adlg.open&&amode!=='newpass')adlg.close()}}
   if(me&&me.id!==was)setTimeout(loadProfile,0);
-  if(!me){profile=undefined;if(ev==='SIGNED_OUT'){setPins([]);setDone({});window.resetStudy&&resetStudy()}if(ev!=='PASSWORD_RECOVERY')setTimeout(()=>{if(!me)forceAuth()},0)}
+  if(!me){profile=undefined;if(ev==='SIGNED_OUT'){setPins([]);setDone({});window.resetStudy&&resetStudy();if(gateFor(location.hash.slice(1)||'home'))setTimeout(route,0)}if(ev!=='PASSWORD_RECOVERY')setTimeout(()=>{if(!me)forceAuth()},0)}
   drawAcct();
  });
 }
 acctBtn.onclick=()=>openAuth(me?null:'login');
 adlg.addEventListener('click',e=>{if(e.target===adlg&&!forced)softClose(adlg)});
-adlg.addEventListener('cancel',e=>{if(forced)e.preventDefault()});
+adlg.addEventListener('cancel',()=>{unforce()});adlg.addEventListener('close',()=>{unforce()});
 drawAcct();
 
 // ================= study tools, Pro, groups =================
