@@ -334,6 +334,7 @@ html.nostreak .streak{display:none!important}
 #adlg.forced::backdrop{background:rgba(10,12,16,.82);backdrop-filter:blur(6px)}
 .aform{display:flex;flex-direction:column;gap:12px;padding:18px 22px 22px}
 .acctlock{max-width:620px;margin:40px auto;text-align:center}.acctlock h1{font-size:clamp(24px,4vw,34px);margin:10px 0}.lk-ic{font-size:44px}.lk-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:18px 0}.acctlock .lede{margin:0 auto}
+.delbox{border:1px solid #e57373;border-radius:12px;padding:14px;margin-top:6px;display:flex;flex-direction:column;gap:10px}.delbox p{margin:0;font-size:15px}.delbtns{display:flex;gap:8px;flex-wrap:wrap}.delbtns .btn{flex:1}.btn.danger:disabled{opacity:.5;cursor:not-allowed}
 .lsub{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:3px}
 .oauth{display:flex;flex-direction:column;gap:10px}.obtn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:700}.obtn:hover{border-color:var(--mute)}
 .odiv{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:2px 0}.odiv::before,.odiv::after{content:"";flex:1;height:1px;background:var(--line)}
@@ -782,10 +783,19 @@ function accountPanel(){
  };
  adlg.showModal();
 }
+// Deleting an account can't be undone, so it needs the word DELETE typed in (a double-click can't do it).
 function confirmDel(){
  const b=$('#adel');
- if(b.dataset.sure)return true;
- b.dataset.sure=1;b.textContent='Tap again to permanently delete your account';return false;
+ if(!b.dataset.sure){b.dataset.sure=1;
+  b.insertAdjacentHTML('afterend',`<div class="delbox" id="delbox"><p><strong>This permanently deletes your account</strong>, your progress and any free Pro access. It can't be undone.${window.planInfo&&planInfo().k==='pro'?' If you pay for Pro, cancel it first on the Pro page.':''}</p>
+  <label><span>Type <b>DELETE</b> to confirm</span><input id="delword" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
+  <div class="delbtns"><button class="btn" type="button" id="delno">Keep my account</button><button class="btn danger" type="button" id="delyes" disabled>Delete my account</button></div></div>`);
+  b.hidden=true;const w=$('#delword'),y=$('#delyes');
+  w.oninput=()=>{y.disabled=w.value.trim().toUpperCase()!=='DELETE'};
+  $('#delno').onclick=()=>{$('#delbox').remove();b.hidden=false;delete b.dataset.sure};
+  y.onclick=()=>{if(w.value.trim().toUpperCase()==='DELETE'){b.dataset.typed=1;b.onclick()}};
+  setTimeout(()=>w.focus(),30);return false}
+ return !!b.dataset.typed;
 }
 function showErr(what,e){const m=[e&&e.message,e&&e.code&&'code '+e.code,e&&e.hint].filter(Boolean).join(' · ');console.error(what,e);toast(what+': '+(m||'unknown error'),12000)}
 function toast(t,ms){let el=$('#toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),ms||3500);el.onclick=()=>el.classList.remove('on')}
