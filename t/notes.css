@@ -291,11 +291,13 @@ html.nostreak .streak{display:none!important}
 .acctcta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--soft);margin:0 0 8px}
 .acctcta>div{flex:1 1 260px}.acctcta span{color:var(--mute);font-size:15px}
 .acctcta .btn{color:var(--ink)}.acctcta .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#udlg{border:0;border-radius:18px;padding:0;width:min(460px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}#udlg::backdrop{background:rgba(10,12,16,.7)}
 #adlg,#odlg{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
 #odlg{width:min(720px,96vw);max-height:92vh}
 #adlg::backdrop,#odlg::backdrop{background:rgba(10,12,16,.55)}
 #adlg.forced::backdrop{background:rgba(10,12,16,.82);backdrop-filter:blur(6px)}
 .aform{display:flex;flex-direction:column;gap:12px;padding:18px 22px 22px}
+.lsub{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:3px}
 .oauth{display:flex;flex-direction:column;gap:10px}.obtn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:700}.obtn:hover{border-color:var(--mute)}
 .odiv{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:2px 0}.odiv::before,.odiv::after{content:"";flex:1;height:1px;background:var(--line)}
 .aform label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}

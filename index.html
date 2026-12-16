@@ -322,11 +322,13 @@ html.nostreak .streak{display:none!important}
 .acctcta{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--soft);margin:0 0 8px}
 .acctcta>div{flex:1 1 260px}.acctcta span{color:var(--mute);font-size:15px}
 .acctcta .btn{color:var(--ink)}.acctcta .btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+#udlg{border:0;border-radius:18px;padding:0;width:min(460px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}#udlg::backdrop{background:rgba(10,12,16,.7)}
 #adlg,#odlg{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink);box-shadow:0 30px 80px -20px rgba(0,0,0,.5)}
 #odlg{width:min(720px,96vw);max-height:92vh}
 #adlg::backdrop,#odlg::backdrop{background:rgba(10,12,16,.55)}
 #adlg.forced::backdrop{background:rgba(10,12,16,.82);backdrop-filter:blur(6px)}
 .aform{display:flex;flex-direction:column;gap:12px;padding:18px 22px 22px}
+.lsub{display:block;color:var(--mute);font-size:13px;font-weight:400;margin-top:3px}
 .oauth{display:flex;flex-direction:column;gap:10px}.obtn{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--bg);border:1px solid var(--line);color:var(--ink);font-weight:700}.obtn:hover{border-color:var(--mute)}
 .odiv{display:flex;align-items:center;gap:10px;color:var(--mute);font-size:14px;margin:2px 0}.odiv::before,.odiv::after{content:"";flex:1;height:1px;background:var(--line)}
 .aform label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px}
@@ -591,6 +593,43 @@ let sb=null,me=null,profile=undefined,syncT=null;
 const acctBtn=$('#acct'),adlg=$('#adlg'),odlg=$('#odlg');
 const YEARS=['Year 12','Year 13','Year 11 (getting ahead)','Gap year or resitting','Teacher or tutor'];
 
+// ---------- usernames (shown instead of the email; logging in still uses email + password) ----------
+const UNAME_RE=/^[A-Za-z0-9_]{3,20}$/;
+const uname=()=>(profile&&profile.username)||null;
+const UNAME_RESERVED=new Set('admin administrator sixthwise support help moderator mod staff teacher owner root system official team null undefined anonymous student someone me you'.split(' '));
+const unameProblem=v=>!v?'Choose a username.':v.length<3?'Usernames need at least 3 characters.':v.length>20?'Usernames can be up to 20 characters.':!UNAME_RE.test(v)?'Use only letters, numbers and _ (no spaces).':UNAME_RESERVED.has(v.toLowerCase())?'That username is reserved. Try another.':null;
+async function unameFree(v){try{const {data,error}=await sb.rpc('username_available',{u:v});if(error)throw error;return data!==false}catch(e){console.warn(e);return true}}
+const unameTaken=e=>e&&(e.code==='23505'||/username/i.test(e.message||''));
+async function saveUsername(v){const {error}=await sb.from('profiles').update({username:v,updated_at:new Date().toISOString()}).eq('id',me.id);if(error)return error;profile.username=v;return null}
+function usernameDlg(forced){
+ let d=document.getElementById('udlg');if(!d){d=document.createElement('dialog');d.id='udlg';d.setAttribute('aria-label','Username');document.body.appendChild(d)}
+ const meta=me&&me.user_metadata||{};
+ const guess=uname()||(UNAME_RE.test(meta.username||'')?meta.username:'');
+ d.innerHTML=`<div class="dh"><h3>${forced?'Choose a username':'Change your username'}</h3>${forced?'':'<button class="ax" type="button" aria-label="Close">×</button>'}</div>
+ <form class="db aform" id="uform" novalidate>${forced?'<p class="ahint">Sixthwise shows your username instead of your email. You\'ll still log in with your email and password.</p>':''}
+ <p class="amsg bad" id="umsg" role="alert" hidden></p>
+ <label>Username<input id="uname" autocomplete="nickname" autocapitalize="off" spellcheck="false" maxlength="20" value="${esc(guess)}" required></label>
+ <p class="ahint">3 to 20 letters, numbers or _. Shown on the site and to people in your groups, so don't use your full name.</p>
+ <button class="btn primary wide" id="ugo">Save username</button></form>`;
+ const msg=t=>{const m=d.querySelector('#umsg');m.textContent=t;m.hidden=!t};
+ if(!forced)d.querySelector('.ax').onclick=()=>d.close();
+ d.oncancel=e=>{if(forced)e.preventDefault()};
+ d.querySelector('#uform').onsubmit=async e=>{e.preventDefault();const v=d.querySelector('#uname').value.trim();const pr=unameProblem(v);if(pr)return msg(pr);
+  if(v===uname()){d.close();return}
+  const b=d.querySelector('#ugo');b.disabled=true;b.textContent='Saving…';
+  if(!(await unameFree(v))){b.disabled=false;b.textContent='Save username';return msg('That username is taken. Try another.')}
+  const err=await saveUsername(v);b.disabled=false;b.textContent='Save username';
+  if(err)return msg(unameTaken(err)?'That username is taken. Try another.':"Couldn't save it: "+(err.message||'please try again.'));
+  d.close();drawAcct();toast('Username saved: '+v);if(/^#(settings|groups)?$/.test(location.hash)||location.hash==='#home')route()};
+ if(!d.open)d.showModal();setTimeout(()=>d.querySelector('#uname').focus(),50);
+}
+// After sign-in: give the account its username (from sign-up), or ask for one.
+async function ensureUsername(){
+ if(!me||!profile||uname())return;
+ const want=(me.user_metadata||{}).username;
+ if(want&&UNAME_RE.test(want)&&!(await saveUsername(want))){drawAcct();return}
+ usernameDlg(true);
+}
 function drawAcct(){
  acctBtn.innerHTML=me?'My account':'Log in<span class="long"> or sign up</span>';
  acctBtn.classList.toggle('in',!!me);
@@ -600,7 +639,7 @@ function drawAcct(){
 function homeAcctHTML(){
  if(!me)return `<div class="acctcta"><div><strong>Save your subjects and progress on every device.</strong><br><span>Create a free account with your email and a password.</span></div><button class="btn primary" type="button" onclick="openAuth('signup')">Sign up free</button><button class="btn" type="button" onclick="openAuth('login')">Log in</button></div>`;
  if(profile!==undefined&&!(profile&&profile.year))return `<div class="acctcta"><div><strong>Finish setting up your account</strong><br><span>Tell us your year and subjects to pin them as tabs.</span></div><button class="btn primary" type="button" onclick="openQuiz()">Continue</button></div>`;
- return `<div class="acctcta in"><div><strong>Signed in as ${esc(me.email)}</strong>${profile&&profile.year?`<br><span>${esc(profile.year)} · ${(profile.subjects||[]).length} subjects</span>`:''}</div><button class="btn" type="button" onclick="openQuiz()">Change year and subjects</button></div>`;
+ return `<div class="acctcta in"><div><strong>Signed in as ${esc(uname()||me.email)}</strong>${profile&&profile.year?`<br><span>${esc(profile.year)} · ${(profile.subjects||[]).length} subjects</span>`:''}</div><button class="btn" type="button" onclick="openQuiz()">Change year and subjects</button></div>`;
 }
 window.homeAcctHTML=homeAcctHTML;
 
@@ -615,7 +654,7 @@ window.openAuth=function(mode){
 };
 function wireX(){adlg.querySelectorAll('.ax').forEach(b=>b.onclick=()=>softClose(adlg))}
 function authForm(msg,err){
- const keep=$('#aemail')?$('#aemail').value:'';
+ const keep=$('#aemail')?$('#aemail').value:'',keepU=$('#auser')?$('#auser').value:'';
  const su=amode==='signup',fp=amode==='forgot',np=amode==='newpass';
  const title=su?(forced?'Welcome! Create your free account':'Create your account'):fp?'Reset your password':np?'Choose a new password':(forced?'Welcome back! Log in':'Log in');
  adlg.innerHTML=`<div class="dh"><h3>${title}</h3>${forced?'':'<button class="ax" type="button" aria-label="Close">×</button>'}</div>
@@ -624,10 +663,11 @@ function authForm(msg,err){
  ${!np&&!fp?`<div class="atabs" role="tablist"><button type="button" role="tab" aria-selected="${!su}" data-m="login">Log in</button><button type="button" role="tab" aria-selected="${su}" data-m="signup">Sign up</button></div>`:''}
  ${msg?`<p class="amsg ${err?'bad':'ok'}" role="${err?'alert':'status'}">${esc(msg)}</p>`:''}
  ${!np&&!fp&&OAUTH.length?`<div class="oauth">${OAUTH.map(p=>`<button type="button" class="btn wide obtn" data-oauth="${p}">${OAUTH_ICON[p]}<span>${su?'Sign up':'Log in'} with ${p==='google'?'Google':'Microsoft'}</span></button>`).join('')}</div><p class="odiv"><span>or use your email</span></p>`:''}
- ${!np?`<label>Email<input id="aemail" type="email" autocomplete="email" required></label>`:''}
+ ${su?`<label>Username<input id="auser" autocomplete="nickname" autocapitalize="off" spellcheck="false" maxlength="20" required></label><p class="ahint">Shown on the site instead of your email. 3 to 20 letters, numbers or _.</p>`:''}
+ ${!np?`<label>Email<input id="aemail" type="email" autocomplete="email" required>${su?'<small class="lsub">You log in with this</small>':''}</label>`:''}
  ${!fp?`<label>Password<input id="apass" type="password" autocomplete="${su||np?'new-password':'current-password'}" required minlength="8"></label>`:''}
  ${su||np?`<label>Confirm password<input id="apass2" type="password" autocomplete="new-password" required minlength="8"></label><p class="ahint">At least 8 characters.</p>`:''}
- ${su?`<p class="ahint">We store your email, year, subjects and revision ticks so you can use them on any device. Your password is handled by our login provider, Supabase, and is never stored by this site. You can delete your account at any time.</p>`:''}
+ ${su?`<p class="ahint">We store your username, email, year, subjects and revision ticks so you can use them on any device. Your password is handled by our login provider, Supabase, and is never stored by this site. You can delete your account at any time.</p>`:''}
  <button class="btn primary wide" id="ago" type="submit">${su?'Create account':fp?'Send reset link':np?'Save new password':'Log in'}</button>
  ${amode==='login'?`<button type="button" class="linkbtn" data-m="forgot">Forgotten your password?</button>`:''}
  ${fp?`<button type="button" class="linkbtn" data-m="login">Back to log in</button>`:''}
@@ -637,7 +677,7 @@ function authForm(msg,err){
  adlg.querySelectorAll('[data-oauth]').forEach(b=>b.onclick=async()=>{const p=b.dataset.oauth;b.disabled=true;b.querySelector('span').textContent='Opening '+(p==='google'?'Google':'Microsoft')+'…';
   const {error}=await sb.auth.signInWithOAuth({provider:p,options:{redirectTo:location.origin+'/',scopes:p==='azure'?'email':undefined,queryParams:p==='google'?{prompt:'select_account'}:{prompt:'select_account'}}});
   if(error){authForm("Couldn't open "+(p==='google'?'Google':'Microsoft')+" sign-in: "+error.message,true)}});
- $('#aform').onsubmit=submitAuth;if(keep&&$('#aemail'))$('#aemail').value=keep;
+ $('#aform').onsubmit=submitAuth;if(keep&&$('#aemail'))$('#aemail').value=keep;if(keepU&&$('#auser'))$('#auser').value=keepU;
  const f=adlg.querySelector('input');if(f)setTimeout(()=>f.focus(),30);
 }
 const OAUTH=(CFG.oauth||[]).filter(p=>p==='google'||p==='azure');
@@ -645,7 +685,8 @@ const OAUTH_ICON={google:'<svg viewBox="0 0 48 48" width="20" height="20" aria-h
  azure:'<svg viewBox="0 0 21 21" width="18" height="18" aria-hidden="true"><path fill="#f25022" d="M1 1h9v9H1z"/><path fill="#7fba00" d="M11 1h9v9h-9z"/><path fill="#00a4ef" d="M1 11h9v9H1z"/><path fill="#ffb900" d="M11 11h9v9h-9z"/></svg>'};
 async function submitAuth(e){
  e.preventDefault();
- const em=$('#aemail')?.value.trim(),pw=$('#apass')?.value,pw2=$('#apass2')?.value;
+ const em=$('#aemail')?.value.trim(),pw=$('#apass')?.value,pw2=$('#apass2')?.value,un=$('#auser')?.value.trim();
+ if(amode==='signup'){const pr=unameProblem(un);if(pr)return authForm(pr,true)}
  if(em!==undefined&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em))return authForm('Enter a valid email address.',true);
  if((amode==='signup'||amode==='newpass')&&(pw||'').length<8)return authForm('Your password needs at least 8 characters.',true);
  if((amode==='signup'||amode==='newpass')&&pw!==pw2)return authForm("The passwords don't match.",true);
@@ -653,7 +694,8 @@ async function submitAuth(e){
  const back=location.origin+location.pathname;
  try{
   if(amode==='signup'){
-   const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back}});
+   if(!(await unameFree(un)))return authForm('That username is taken. Try another.',true);
+   const {data,error}=await sb.auth.signUp({email:em,password:pw,options:{emailRedirectTo:back,data:{username:un}}});
    if(error)throw error;
    if(!data.session){amode='login';return authForm(`Nearly there. We've sent a link to ${em}: open it to confirm your email, then log in.`)}
    adlg.close();
@@ -683,15 +725,17 @@ function friendly(er){
 }
 function accountPanel(){
  adlg.innerHTML=`<div class="dh"><h3>My account</h3><button class="ax" type="button" aria-label="Close">×</button></div>
- <div class="db aform"><p>Signed in as <strong>${esc(me.email)}</strong></p>
+ <div class="db aform"><p>Signed in as <strong>${esc(uname()||'(no username yet)')}</strong><br><small class="lsub">You log in with ${esc(me.email||'your email')}</small></p>
  ${profile&&profile.year?`<p>${esc(profile.year)}<br>${(profile.subjects||[]).map(x=>{const s=SUBJ[x.s];if(!s)return'';const p=x.b&&SPEC[x.b];return esc(s.name)+(p?' ('+esc(p.board)+')':'')}).filter(Boolean).join(', ')}</p>`:''}
  <p>Plan: <strong>${esc(window.planInfo?planInfo().t:'Free')}</strong> · <a href="#pro" onclick="this.closest('dialog').close()">${window.planInfo&&planInfo().k==='pro'?'Manage':'See Pro'}</a></p>
  <button class="btn primary wide" type="button" id="aq">Change year and subjects</button>
+ <button class="btn wide" type="button" id="aun">Change username</button>
  <button class="btn wide" type="button" id="apw">Change password</button>
  <button class="btn wide" type="button" id="aout">Log out</button>
  <button class="linkbtn danger" type="button" id="adel">Delete my account</button></div>`;
  wireX();
  $('#aq').onclick=()=>{adlg.close();openQuiz()};
+ $('#aun').onclick=()=>{adlg.close();usernameDlg(false)};
  $('#apw').onclick=()=>{amode='newpass';authForm()};
  $('#aout').onclick=async()=>{$('#aout').disabled=true;if(window.flushSaves)await flushSaves();await sb.auth.signOut();adlg.close();toast('Logged out.')};
  $('#adel').onclick=async()=>{
@@ -761,13 +805,15 @@ async function finishQuiz(){
  const subjects=qz.subs.map(x=>({s:x.s,b:x.b||null}));
  const newPins=subjects.map(x=>x.b||'subj-'+x.s);
  const row={id:me.id,year:qz.year,subjects,pins:newPins,done,updated_at:new Date().toISOString()};
- const {error}=await sb.from('profiles').upsert(row);
+ const want=(profile&&profile.username)||(me.user_metadata||{}).username;if(want&&UNAME_RE.test(want))row.username=want;
+ let {error}=await sb.from('profiles').upsert(row);
+ if(error&&row.username&&unameTaken(error)){delete row.username;({error}=await sb.from('profiles').upsert(row))}
  if(error){
   nb.disabled=false;nb.textContent='Finish';
   showErr("Couldn't save your answers",error);
   return;
  }
- profile=row;setPins(newPins);odlg.close();drawAcct();window.afterProfile&&afterProfile();
+ profile=Object.assign({},profile||{},row);setPins(newPins);odlg.close();drawAcct();window.afterProfile&&afterProfile();ensureUsername();
  const dest=newPins.find(id=>SPEC[id]&&SPEC[id].ready)||'home';
  if(location.hash==='#'+dest)route();else location.hash=dest;
  toast('All set. Your subjects are pinned as tabs.');
@@ -791,7 +837,7 @@ async function loadProfile(){
  if(Object.keys(merged).length!==Object.keys(profile.done||{}).length)syncDone();
  setPins(Array.isArray(profile.pins)?profile.pins:[]);
  if(window.afterProfile)await afterProfile();
- drawAcct();route();
+ drawAcct();route();ensureUsername();
 }
 
 if(AUTH_ON){
@@ -1159,12 +1205,12 @@ async function groupsPage(){
  if(!sb||!me){main.innerHTML=`<section class="tool"><h1>Study groups</h1><p class="lede">Log in to join study groups.</p></section>`;return}
  const name=profile&&profile.display_name;
  main.innerHTML=`<section class="tool"><h1>Study groups</h1><p class="lede">Revise with friends: join a group with its code and see who's earned the most points this week. Teachers can create a class to follow their students' progress.</p>
- <div class="tcard"><h3>Your name in groups</h3><p class="ahint">Shown to people in your groups. Use your first name or a nickname, not your full name.</p><div class="row2"><input id="gname" maxlength="30" value="${esc(name||'')}" placeholder="e.g. Sam P"><button class="btn" id="gnsave">Save</button></div></div>
+ <div class="tcard"><h3>Your name in groups</h3><p class="ahint">Shown to people in your groups. Leave it blank to use your username${uname()?' ('+esc(uname())+')':''}. Use your first name or a nickname, not your full name.</p><div class="row2"><input id="gname" maxlength="30" value="${esc(name||'')}" placeholder="${esc(uname()||'e.g. Sam P')}"><button class="btn" id="gnsave">Save</button></div></div>
  <div class="tcard row2c"><div><h3>Join a group or class</h3><div class="row2"><input id="gcode" maxlength="8" placeholder="Group code" style="text-transform:uppercase"><button class="btn primary" id="gjoin">Join</button></div><div id="gconf"></div></div>
  <div><h3>Create one</h3><div class="row2"><input id="gnew" maxlength="60" placeholder="Group name"><select id="gkind"><option value="group">Study group</option><option value="class">Class (teachers, Pro)</option></select><button class="btn" id="gmake">Create</button></div></div></div>
  <div id="glist"><p>Loading your groups…</p></div></section>`;
- $('#gnsave').onclick=async()=>{const v=$('#gname').value.trim();if(v.length<2){toast('Enter at least 2 characters.');return}const {error}=await sb.from('profiles').update({display_name:v}).eq('id',me.id);if(error){showErr("Couldn't save your name",error);return}profile.display_name=v;toast('Name saved.')};
- const needName=()=>{if(!(profile&&profile.display_name)){toast('Save your name in groups first.');$('#gname').focus();return true}};
+ $('#gnsave').onclick=async()=>{const v=$('#gname').value.trim();if(v&&v.length<2){toast('Enter at least 2 characters, or leave it blank to use your username.');return}const {error}=await sb.from('profiles').update({display_name:v||null}).eq('id',me.id);if(error){showErr("Couldn't save your name",error);return}profile.display_name=v||null;toast(v?'Name saved.':'Groups will show your username.')};
+ const needName=()=>{if(!(profile&&(profile.display_name||profile.username))){toast('Save your name in groups first.');$('#gname').focus();return true}};
  $('#gjoin').onclick=async()=>{if(needName())return;const c=$('#gcode').value.trim().toUpperCase();if(c.length!==6&&c.length!==8){toast('Group codes are 8 characters (older ones are 6).');return}
   const pv=await sb.rpc('group_preview',{gcode:c});if(pv.error){showErr("Couldn't find that code",pv.error);return}const gp=Array.isArray(pv.data)?pv.data[0]:pv.data;if(!gp){toast('No group has that code.');return}
   if(gp.is_owner){toast("That's your own "+(gp.kind==='class'?'class':'group')+": you're already in it.");return}
@@ -1332,7 +1378,7 @@ async function settingsPage(){
  ${seg('streak',[['on','Show'],['off','Hide']],'Study streak in the menu')}
  </div>
  <div class="tcard"><h2>Account</h2>
- <div class="srow"><div class="slab"><b>${me?esc(me.email):'Not logged in'}</b><small>Plan: ${esc(plan.t)}</small></div><div class="sbtns">${me?'<button class="btn" type="button" id="sacct">Account and subjects</button>':'<button class="btn primary" type="button" id="sacct">Log in or sign up</button>'}<a class="btn" href="#pro">${isPro()?'Your Pro plan':'See Pro'}</a></div></div>
+ <div class="srow"><div class="slab"><b>${me?esc(uname()||'No username yet'):'Not logged in'}</b><small>${me?'Logs in with '+esc(me.email||'email')+' · ':''}Plan: ${esc(plan.t)}</small></div><div class="sbtns">${me?'<button class="btn" type="button" id="suname">Change username</button><button class="btn" type="button" id="sacct">Account and subjects</button>':'<button class="btn primary" type="button" id="sacct">Log in or sign up</button>'}<a class="btn" href="#pro">${isPro()?'Your Pro plan':'See Pro'}</a></div></div>
  <div class="srow"><div class="slab"><b>Your data</b><small>Download a copy of your progress, flashcards and exam dates.</small></div><div class="sbtns"><button class="btn" type="button" id="sexport">Download my progress</button></div></div>
  <div class="srow"><div class="slab"><b>Start again</b><small>Clears your revised ticks, flashcard history, test results, points and exam dates${me?' on every device':''}. Your account, subjects and plan stay.</small></div><div class="sbtns"><button class="btn danger" type="button" id="sreset">Reset my progress</button></div></div>
  <p class="ahint"><a href="legal/privacy.html" target="_blank">Privacy policy</a> · <a href="legal/terms.html" target="_blank">Terms</a> · <a href="legal/contact.html" target="_blank">Contact</a></p>
@@ -1340,7 +1386,7 @@ async function settingsPage(){
  main.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{const k=b.dataset.k,v=k==='newcards'?+b.dataset.v:b.dataset.v;prefs[k]=v;LS.set('rev-prefs',prefs);applyPrefs();study.stats.prefs=Object.assign({},prefs);saveStudy();
   b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))});
  main.querySelectorAll('[data-goal]').forEach(b=>b.onclick=()=>{study.stats.goal=+b.dataset.goal;saveStudy();drawToolsNav();b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-checked',String(x===b)))});
- $('#sacct').onclick=()=>acctBtn.click();
+ $('#sacct').onclick=()=>acctBtn.click();if($('#suname'))$('#suname').onclick=()=>usernameDlg(false);
  $('#sexport').onclick=()=>{const data={exported:new Date().toISOString(),account:me?me.email:null,revised:LS.get('rev-done',null),srs:study.srs,results:study.results,stats:study.stats,exam_dates:study.exam_dates,plan:study.plan};const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,1)],{type:'application/json'}));a.download='sixthwise-progress-'+today()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Downloaded your progress.')};
  const rs=$('#sreset');rs.onclick=()=>{if(!rs.dataset.armed){rs.dataset.armed=1;rs.textContent='Tap again to reset everything';setTimeout(()=>{if(rs.isConnected){delete rs.dataset.armed;rs.textContent='Reset my progress'}},5000);return}
   const keep={goal:study.stats.goal,prefs:study.stats.prefs};const fresh=blankStudy();fresh.stats.goal=keep.goal||30;if(keep.prefs)fresh.stats.prefs=keep.prefs;fresh.plan=study.plan;study=fresh;saveStudy();
