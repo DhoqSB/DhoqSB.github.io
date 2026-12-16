@@ -169,25 +169,26 @@ body{--ct:var(--c)}
 .solbtn{color:var(--ct);border-color:var(--ct);font-size:15px;min-height:40px;padding:6px 14px}
 aside .subs button.cur{color:var(--ct)}aside .subs{border-left-color:var(--ct)}
 .fig .a{stroke:var(--ct)}.fig text.ac{fill:var(--ct)}.fig .aah{fill:var(--ct)}.fig .adot{fill:var(--ct)}
-.btn.ok{border-color:light-dark(#2b8a3e,#69db7c);color:light-dark(#2b8a3e,#8ce99a)!important}
-.btn.bad{border-color:light-dark(#c92a2a,#ff8787);color:light-dark(#c92a2a,#ffa8a8)!important}
-.grade small{opacity:1;font-size:13px}
+html .btn.ok{border-color:light-dark(#2b8a3e,#69db7c);color:light-dark(#2b8a3e,#8ce99a)!important}
+html .btn.bad{border-color:light-dark(#c92a2a,#ff8787);color:light-dark(#c92a2a,#ffa8a8)!important}
+html .grade small{opacity:1;font-size:13px}
+.lab{color:var(--ct)!important}.fcard .lab,#tfb .lab{color:var(--mute)!important}
 .verdict.ok{color:light-dark(#2b8a3e,#8ce99a)}.verdict.bad{color:light-dark(#c92a2a,#ffa8a8)}
 .timer.low{color:light-dark(#c92a2a,#ffa8a8)}
 /* text size also applies to pop-ups, the header and the tools row */
-html[data-size=s] dialog>*{zoom:.9}html[data-size=l] dialog>*{zoom:1.12}html[data-size=xl] dialog>*{zoom:1.25}
+html[data-size=s]{--z:.9}html[data-size=l]{--z:1.12}html[data-size=xl]{--z:1.25}html.roomy .long textarea{line-height:1.85!important}.long textarea{max-width:80ch}html[data-size=s] dialog>*{zoom:.9}html[data-size=l] dialog>*{zoom:1.12}html[data-size=xl] dialog>*{zoom:1.25}
 html[data-size=l] .top .bar>*,html[data-size=l] .tabs>*,html[data-size=l] .tools>*,html[data-size=l] .sitefoot,html[data-size=l] #sidebtn{zoom:1.08}
-html[data-size=xl] .top .bar>*,html[data-size=xl] .tabs>*,html[data-size=xl] .tools>*,html[data-size=xl] .sitefoot,html[data-size=xl] #sidebtn{zoom:1.15}html[data-size=xl] #setbtn .long,html[data-size=xl] #back .long,html[data-size=xl] #homebtn .long,html[data-size=l] #setbtn .long{display:none}html[data-size=xl] .brand span{display:none}
+html[data-size=xl] .top .bar>*,html[data-size=xl] .tabs>*,html[data-size=xl] .tools>*,html[data-size=xl] .sitefoot,html[data-size=xl] #sidebtn{zoom:1.15}html[data-size=xl] #setbtn .long,html[data-size=xl] #back .long,html[data-size=xl] #homebtn .long,html[data-size=l] #setbtn .long,html[data-size=l] #back .long,html[data-size=l] #homebtn .long{display:none}@media(max-width:1100px){html[data-size=xl] .brand{display:none}}html[data-size=xl] .brand span{display:none}
 html.roomy dialog .db,html.roomy dialog .qbody,html.roomy .fcard{line-height:1.85}
 /* maths: bigger inline fractions in questions and flashcards, and no breaks in the middle of an expression */
 .dq .katex,.da .katex,.de .katex,.qcard .katex,.fcard .katex,.tq .katex{font-size:1.14em}
 .katex{white-space:nowrap}.katex-display .katex{white-space:normal}
-html.mathsans .katex .mathnormal,html.mathsans .katex .mord:not(.mathbf),html.mathsans .katex .mathrm{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
+html.mathsans .katex .mathnormal{font-family:"Atkinson Hyperlegible",system-ui,sans-serif}
 /* headings land below the sticky header after a jump */
 html{scroll-padding-top:calc(var(--hdr,150px) + 14px)}main [id],.notes h3{scroll-margin-top:calc(var(--hdr,150px) + 14px)}
 /* wide tables, code and diagrams: scroll sideways, with a hint */
 .hs{position:relative}.hs>.hsin{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.hs .hsin>table,.hs .hsin>pre{margin:0}
+.hs .hsin>table,.hs .hsin>pre{margin:0}.hs .hsin>pre{overflow:visible;width:max-content;min-width:100%;box-sizing:border-box}
 .hs.more::after{content:"";position:absolute;top:0;right:0;bottom:0;width:34px;pointer-events:none;background:linear-gradient(90deg,transparent,var(--bg));border-radius:0 10px 10px 0}
 .hs.more.end::after{display:none}
 .hshint{font-size:13px;color:var(--mute);margin:2px 0 4px;display:flex;align-items:center;gap:6px}
@@ -196,7 +197,7 @@ html{scroll-padding-top:calc(var(--hdr,150px) + 14px)}main [id],.notes h3{scroll
 @media(max-width:600px){.fig{padding:10px;overflow-x:auto}.fig svg{min-width:540px}.fig figcaption{position:sticky;left:0}}
 /* long answers: wider, normal-weight writing box with the question kept in view */
 .long .fl{max-width:none}.long textarea,.long .ltext{font-weight:400!important;font-size:17px!important;min-height:260px}.long .lplan textarea{min-height:90px}
-@media(min-width:760px) and (min-height:700px){.long .tq.qpin{position:sticky;top:calc(var(--hdr,0px) + 8px);z-index:3;max-height:32vh;overflow:auto;background:var(--bg);box-shadow:0 8px 18px -14px rgba(0,0,0,.5)}}
+@media(min-width:760px) and (min-height:700px){.long .tq.qpin{position:sticky;top:calc((var(--hdr,0px) + 8px) / var(--z,1));z-index:3;max-height:32vh;overflow:auto;background:var(--bg);box-shadow:0 8px 18px -14px rgba(0,0,0,.5)}}
 .lplan summary{cursor:pointer;font-weight:700}
 /* sign-up box: Create account button always visible */
 .aform .stickgo{position:sticky;bottom:-22px;margin:0 -22px -22px;padding:10px 22px 16px;background:var(--bg);border-top:1px solid var(--line);display:flex;flex-direction:column;gap:6px;z-index:2}
@@ -211,13 +212,12 @@ html{scroll-padding-top:calc(var(--hdr,150px) + 14px)}main [id],.notes h3{scroll
 @media(max-width:600px){
  #sbtn{display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--soft);order:2;flex:none;cursor:pointer}
  .top:not(.searching) .find{display:none}
- #back,#homebtn,#setbtn,#probtn,#acct{height:44px!important}#setbtn{min-width:44px;justify-content:center}
+ #back,#homebtn,#setbtn,#probtn,#acct{height:44px!important}#back{min-width:44px;justify-content:center}.solbtn{min-height:44px}.ttools .linkbtn{min-height:44px}.tabs a{min-height:44px!important}#setbtn{min-width:44px;justify-content:center}
  .tabs{padding-top:4px!important;padding-bottom:6px!important;gap:6px!important}.tabs a{min-height:40px!important;padding:0 14px!important}
  .tools{padding:2px 0 6px!important}.tools a{min-height:44px;display:inline-flex;align-items:center}
  .bar{padding:8px 10px 6px!important;gap:5px!important}#acct{padding:0 10px!important;font-size:14px}#probtn{padding:0 9px!important}
 }
-.fcbtns .grade{flex:1 1 calc(25% - 8px);min-width:72px}
-@media(max-width:420px){.fcbtns{display:grid;grid-template-columns:1fr 1fr}}
+.fcbtns .grade{flex:1 1 0!important;min-width:0!important;padding:0 6px}
 .fc .tcard .btn.primary,#dstart{margin-top:14px}
 .qcard.hid .hidt{display:block;font-weight:400;font-size:14px;margin-top:2px}
 .prohelp{display:flex;flex-direction:column;gap:10px}
@@ -231,7 +231,7 @@ html{scroll-padding-top:calc(var(--hdr,150px) + 14px)}main [id],.notes h3{scroll
 .res a:focus-visible{outline-offset:0}
 .tools a{position:relative;gap:5px}.visually-hidden{position:absolute!important;left:0;top:0;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pfaq{max-width:760px}.pfaq details{border:1px solid var(--line);border-radius:12px;padding:10px 14px;margin:8px 0}.pfaq summary{font-weight:700;cursor:pointer}
-.pbtns .ahint{margin-top:12px}
+.pbtns .ahint{margin-top:12px!important}
 .selfq{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:14px}
 </style>
 <style>
@@ -287,7 +287,7 @@ a.stat:hover{transform:translateY(-3px)}.stat b{font:700 24px Lexend,sans-serif}
 @media(min-width:900px){.qgrid{grid-template-columns:1fr 1fr}}.code{font:700 18px ui-monospace,monospace;letter-spacing:.12em}
 .pro .cmp{max-width:640px}.pbtns{margin:20px 0}.pbuys{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:8px}.pbuys .btn{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:200px}.pbuys .btn small{font-weight:400;opacity:.85}
 .long textarea,.ltext{width:100%;box-sizing:border-box;font:inherit;line-height:1.55;padding:12px;border:1px solid var(--line);border-radius:10px;resize:vertical;background:var(--bg);color:inherit}.pts .chk{display:flex;gap:10px;align-items:flex-start;margin:8px 0;line-height:1.45}.pts .chk input{margin-top:4px;flex:none}.lv td{vertical-align:top}.lv td:nth-child(2){white-space:nowrap}.litems{display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(260px,1fr))}.litem{display:block;padding:14px 16px;border:1px solid var(--line);border-radius:12px;text-decoration:none;color:inherit;background:var(--bg)}.litem:hover{border-color:var(--c)}.litem small{display:block;color:var(--mute)}.litem b{display:block;margin:4px 0}.model{margin-top:18px;padding:14px 16px;border:1px solid var(--line);border-radius:12px}.model summary{font-weight:700;cursor:pointer}.offl{padding-left:18px}.offl li{margin:4px 0}.pprio{display:grid;gap:8px 16px;grid-template-columns:repeat(auto-fill,minmax(220px,1fr))}.tview td.low{color:#c92a2a;font-weight:700}.trialb{margin-left:8px}
-[hidden]{display:none!important}.skip{position:absolute;left:-9999px;top:8px;z-index:300;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;border:0;font:inherit}.skip:focus{left:8px}@media(max-height:560px){header.top{position:static!important}}.notes p,.notes li{max-width:75ch}@media(hover:none),(pointer:coarse){.kbd{display:none!important}}#toast.on{pointer-events:auto;cursor:pointer}@media(max-width:600px){#toast{bottom:auto;top:10px}}.fig svg{cursor:zoom-in}#figdlg{width:min(1100px,96vw);max-height:92vh;padding:0;border:0;border-radius:14px}#figdlg .fz{overflow:auto;max-height:80vh;padding:12px}#figdlg .fz svg{width:1000px;max-width:none;height:auto}#figdlg .fig{margin:0;border:0}.tools{padding-left:4px}.tools .streak{margin-left:0;margin-right:6px;order:-1}@media(max-width:600px){#homedash .dash{grid-template-columns:1fr 1fr!important;gap:8px}#homedash .stat{padding:10px 12px}#homedash .stat b{font-size:20px}}th.sortable{cursor:pointer;text-decoration:underline dotted}.planbad{margin-top:10px}
+[hidden]{display:none!important}.skip{position:absolute;left:-9999px;top:8px;z-index:300;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:10px;border:0;font:inherit}.skip:focus{left:8px}@media(max-height:560px){header.top{position:static!important}}.notes p,.notes li{max-width:75ch}@media(hover:none),(pointer:coarse){.kbd{display:none!important}}#toast.on{pointer-events:auto;cursor:pointer}@media(max-width:600px){#toast{bottom:auto;top:10px}}.fig svg{cursor:zoom-in}#figdlg{width:min(1100px,96vw);max-height:92vh;padding:0;border:0;border-radius:14px}#figdlg .fz{overflow:auto;max-height:80vh;padding:12px}#figdlg .fz svg{width:1000px;max-width:none;height:auto}#figdlg .fig{margin:0;border:0}#figdlg>*{zoom:1!important}.tools{padding-left:4px}.tools .streak{margin-left:0;margin-right:6px;order:-1}@media(max-width:600px){#homedash .dash{grid-template-columns:1fr 1fr!important;gap:8px}#homedash .stat{padding:10px 12px}#homedash .stat b{font-size:20px}}th.sortable{cursor:pointer;text-decoration:underline dotted}.planbad{margin-top:10px}
 #rdlg{border:0;border-radius:18px;padding:0;width:min(520px,94vw);background:var(--bg);color:var(--ink)}#rdlg::backdrop{background:rgba(10,12,16,.55)}
 main{margin-inline:auto;width:100%;box-sizing:border-box}
 .printans{display:none}
@@ -565,7 +565,7 @@ const plural=(n,w,ws)=>`${n} ${n===1?w:(ws||w+'s')}`;
 function hscroll(root){root.querySelectorAll('.notes table,.notes pre,.notes .tblw').forEach(el=>{if(el.closest('.hs'))return;const w=document.createElement('div');w.className='hs';const inn=document.createElement('div');inn.className='hsin';el.before(w);w.appendChild(inn);inn.appendChild(el);
   const upd=()=>{const more=inn.scrollWidth>inn.clientWidth+4;w.classList.toggle('more',more);w.classList.toggle('end',more&&inn.scrollLeft+inn.clientWidth>=inn.scrollWidth-4);let h=w.previousElementSibling;if(more&&!(h&&h.classList.contains('hshint'))){h=document.createElement('p');h.className='hshint';h.textContent=el.tagName==='PRE'?'↔ Scroll sideways to see the whole line':'↔ Scroll sideways to see the whole table';w.before(h)}else if(!more&&h&&h.classList.contains('hshint'))h.remove()};
   inn.addEventListener('scroll',upd,{passive:true});setTimeout(upd,0);addEventListener('resize',upd)});
- const touch=matchMedia('(hover:none)').matches;root.querySelectorAll('.notes .fig figcaption').forEach(c=>{if(!c.querySelector('.zoomhint'))c.insertAdjacentHTML('beforeend',`<span class="zoomhint">🔍 ${touch?'Tap':'Click'} the diagram to enlarge it</span>`)})}
+ const touch=matchMedia('(hover:none),(pointer:coarse)').matches,narrow=innerWidth<=600;root.querySelectorAll('.notes .fig svg').forEach(v=>{v.setAttribute('tabindex','0');v.setAttribute('aria-describedby','')});root.querySelectorAll('.notes .fig figcaption').forEach(c=>{if(!c.querySelector('.zoomhint'))c.insertAdjacentHTML('beforeend',`<span class="zoomhint">${narrow?'↔ Swipe sideways to see all of it, or tap':'🔍 '+(touch?'Tap':'Click (or Tab to it and press Enter)')} the diagram to enlarge it</span>`)})}
 const pct=p=>p.ready?Math.round(100*[...Array(p.nt).keys()].filter(i=>done[p.id+'-'+i]).length/p.nt):0;
 const title=p=>`${p.s.name} · ${p.board}`;
 let cur=null,curT=null,qi=0,filter='';
@@ -605,7 +605,9 @@ function subject(s){
 function togglePin(id){
  if(pins.includes(id))pins=pins.filter(x=>x!==id);
  else{const ph=SPEC[id]?'subj-'+SPEC[id].s.slug:null,i=ph?pins.indexOf(ph):-1;pins=i>=0?pins.map(x=>x===ph?id:x):[...pins,id]}
- pins=cleanPins(pins);LS.set('rev-pins2',pins);tabs();window.syncPins&&syncPins()}
+ pins=cleanPins(pins);LS.set('rev-pins2',pins);tabs();
+ if(profile&&me&&sb){const subs=(profile.subjects||[]).filter(x=>pins.includes(x.b)||pins.includes('subj-'+x.s));pins.forEach(id=>{const p=SPEC[id];if(p&&!subs.some(x=>x.s===p.s.slug)){subs.push({s:p.s.slug,b:id})}else if(p){const x=subs.find(x=>x.s===p.s.slug);if(x&&!x.b)x.b=id}});profile.subjects=subs;sb.from('profiles').update({subjects:subs,pins,updated_at:new Date().toISOString()}).eq('id',me.id).then(r=>{if(r&&r.error)console.warn(r.error)});drawAcct()}else window.syncPins&&syncPins();
+ toast(pins.includes(id)?(SPEC[id]?SPEC[id].s.name:'Subject')+' added to your subjects.':'Removed from your subjects.',2500)}
 
 async function load(id,quiet){
  if(cache[id]){if(window.mergePro)await mergePro(id,cache[id]);return cache[id]}
@@ -666,7 +668,7 @@ function openQ(i){
  const q=curT.q[i];
  $('#dlgt').textContent=`${curT.t} · Question ${i+1} of ${curT.q.length}`;
  $('#dbody').innerHTML=`<div class="dq">${q.q}</div><button class="btn primary" id="qshow" style="margin-top:14px">Show answer</button><div id="qans" hidden><div class="lab">Answer</div><div class="da">${q.a}</div><div class="lab">How to get it</div><div class="de">${q.e}</div></div><p style="margin-top:16px"><button class="linkbtn" id="qrep">⚑ Report a mistake in this question</button></p>`;
- $('#qrep').onclick=()=>reportMistake(cur,curT.i,i);$('#qshow').onclick=()=>{const a=$('#qans');a.hidden=false;$('#qshow').remove();a.insertAdjacentHTML('beforeend',me?`<div class="selfq" id="selfq"><span>Did you get it right?</span><button class="btn ok" type="button" data-q="1">✓ Yes</button><button class="btn bad" type="button" data-q="0">✗ Not quite</button></div>`:'');a.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{window.recordQ&&recordQ(curT.key,+b.dataset.q);$('#selfq').innerHTML=`<span>${+b.dataset.q?'Nice. That counts towards your progress.':'Saved. It will come back in your flashcards.'}</span>`;if(!+b.dataset.q&&window.queueCard)queueCard(curT.key+'-'+i);const nb=$('#dn');if(nb&&!nb.disabled)nb.focus()});a.setAttribute('tabindex','-1');a.focus()};
+ $('#qrep').onclick=()=>reportMistake(cur,curT.i,i);$('#qshow').onclick=()=>{const a=$('#qans');a.hidden=false;$('#qshow').remove();a.insertAdjacentHTML('beforeend',me?`<div class="selfq" id="selfq"><span>Did you get it right?</span><button class="btn ok" type="button" data-q="1">✓ Yes</button><button class="btn bad" type="button" data-q="0">✗ Not quite</button></div>`:'');a.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const cnt=window.recordQ?recordQ(curT.key,+b.dataset.q,curT.key+'-'+i)!==false:false;$('#selfq').innerHTML=`<span>${!cnt?'Already counted today: each question counts once a day.':+b.dataset.q?'Nice. That counts towards your progress.':'Saved. It will come back in your flashcards.'}</span>`;if(!+b.dataset.q&&window.queueCard)queueCard(curT.key+'-'+i);const nb=$('#dn');if(nb&&!nb.disabled)nb.focus()});a.setAttribute('tabindex','-1');a.focus()};
  $('#dp').disabled=i===0;$('#dn').disabled=i===curT.q.length-1;
  math($('#dbody'));const db=$('#dbody');db.classList.remove('swap');void db.offsetWidth;db.classList.add('swap');if(!dlg.open)dlg.showModal();$('#dbody').scrollTop=0;dlg.scrollTop=0;
 }
@@ -695,13 +697,13 @@ function search(term,corrected){
    p.topics.forEach(([tt,st],i)=>{const inT=has(tt);const sub=st.find(x=>has(x));let snip='',n=0;
     const x=SIDX&&SIDX[p.id]&&SIDX[p.id][i];if(x){const k=find(x);if(k>=0){snip=(k>60?'…':'')+x.slice(Math.max(0,k-60),k+110).trim()+'…';n=re?(x.toLowerCase().match(new RegExp(re.source,'g'))||[]).length:x.toLowerCase().split(w).length-1}}
     if(inT||sub||snip)hits.push({h:`#${p.id}-${i}`,c:s.col,a:`${s.name} · ${p.board}`,b:tt,snip:snip||(sub?'Subtopic: '+sub:''),score:inT?0:sub?1:2-Math.min(.9,n/20),mine:pins.includes(p.id)?0:1})})})});
- if(!hits.length&&!corrected&&!term.startsWith('~')){const loose=w.replace(/[\s()*]/g,'');if(loose&&loose!==w&&SIDX){const L=[];CAT.cat.forEach(s=>s.specs.forEach(p=>{if(!p.ready||!SIDX[p.id])return;SIDX[p.id].forEach((x,i)=>{const t=String(x).toLowerCase().replace(/[\s()*]/g,'');const k=t.indexOf(loose);if(k>=0)L.push({h:`#${p.id}-${i}`,c:s.col,a:`${s.name} · ${p.board}`,b:p.topics[i][0],snip:'',score:2,mine:pins.includes(p.id)?0:1})})}));if(L.length)hits.push(...L)}}
+ if(!hits.length&&!corrected&&!term.startsWith('~')){const loose=w.replace(/[\s()*{}^]/g,'');if(loose&&SIDX){const L=[];CAT.cat.forEach(s=>s.specs.forEach(p=>{if(!p.ready||!SIDX[p.id])return;SIDX[p.id].forEach((x,i)=>{const t=String(x).toLowerCase().replace(/[\s()*{}^]/g,'');const k=t.indexOf(loose);if(k>=0)L.push({h:`#${p.id}-${i}`,c:s.col,a:`${s.name} · ${p.board}`,b:p.topics[i][0],snip:'',score:2,mine:pins.includes(p.id)?0:1})})}));if(L.length)hits.push(...L)}}
  if(!hits.length&&!corrected){const fx=fixSpelling(w);if(fx&&fx!==w)return search(fx,term);if(w.length>3&&/'?s$/.test(w))return search(w.replace(/'?s$/,''),term)}
  hits.sort((a,b)=>a.mine-b.mine||a.score-b.score);
  const nMine=hits.filter(h=>!h.mine).length,showAll=srchAll||!nMine||!pins.length,shown=showAll?hits:hits.filter(h=>!h.mine);
  solo(true);cur=curT=null;markTab('');document.body.style.setProperty('--c','#16181d');main.style.maxWidth='900px';
  const firstS=!prevKey.startsWith('search/');
- main.innerHTML=`<h1>Search: “${esc(corrected?term:term)}”</h1>${corrected?`<p class="amsg">No results for “${esc(corrected)}”. Showing results for <strong>${esc(term)}</strong>.</p>`:''}<p class="lede" id="srcount">${hits.length?`${plural(hits.length,'result')}${nMine&&pins.length?` · ${nMine} in your subjects`:''}.`:'No results.'} ${SIDX?'Searches the full notes of every subject.':'Searching titles now; the full notes are being added in a moment.'}${hits.length?' Press ↓ to move through the results.':''}</p>
+ main.innerHTML=`<h1>Search: “${esc(corrected?term:term)}”</h1>${corrected?`<p class="amsg">No results for “${esc(corrected)}”. Showing results for <strong>${esc(term)}</strong>.</p>`:''}<p class="lede" id="srcount">${hits.length?`${plural(hits.length,'result')}${nMine&&pins.length?` · ${nMine} in your subjects`:''}.`:'No results.'} ${SIDX?'Searches the full notes of every subject.':'Searching titles now; the full notes are being added in a moment.'}${hits.length?'<span class="kbd"> Press ↓ to move through the results.</span>':''}</p>
  ${nMine&&pins.length&&nMine<hits.length?`<div class="srch-f" role="group" aria-label="Which results"><button type="button" aria-pressed="${!showAll}" data-sa="0">My subjects (${nMine})</button><button type="button" aria-pressed="${showAll}" data-sa="1">All subjects (${hits.length})</button></div>`:''}
  <div class="res">${shown.slice(0,100).map(h=>`<a href="${h.h}" style="border-left:5px solid ${h.c}"><small>${esc(h.a)}</small><br><strong>${esc(h.b)}</strong>${h.snip?`<br><small>${esc(h.snip)}</small>`:''}</a>`).join('')}</div>
  ${!hits.length?'<p>Try a shorter word, or a topic name such as “suvat”, “binomial” or “photosynthesis”.</p>':''}`;
@@ -751,15 +753,18 @@ function lockedPage(what,h){
  main.innerHTML=`<section class="acctlock"><div class="lk-ic" aria-hidden="true">🔒</div><h1>Create a free account to open ${esc(what)}</h1>
  <p class="lede">It's free and takes about 30 seconds. Your subjects, ticks and scores are then saved to your account on every device.</p>${btns}
  <p class="ahint">Just looking? You can still browse <a href="#home">every subject</a>, see what's in each course and look at <a href="#pro">what Pro adds</a>.</p></section>`;
- const wire=()=>{$('#lksu').onclick=()=>{rememberDest();openAuth('signup')};$('#lkli').onclick=()=>{rememberDest();openAuth('login')}};wire();
+ const wire=()=>{$('#lksu').onclick=()=>{rememberDest();openAuth('signup');adlg.dataset.gate='1'};$('#lkli').onclick=()=>{rememberDest();openAuth('login');adlg.dataset.gate='1'}};wire();
  // a topic: show its name, the start of the notes and what else is in it, like the Google preview page
  const m=h&&h.match(/^(.+)-(\d+)$/);if(!(m&&SPEC[m[1]]&&SPEC[m[1]].ready))return;
  const p=SPEC[m[1]];load(p.id,true).then(d=>{const t=d.all[+m[2]];if(!t||location.hash.slice(1)!==h||me)return;
   document.body.style.setProperty('--c',p.s.col);
   const box=document.createElement('div');box.innerHTML=t.h;box.querySelectorAll('.solbtn,.sol').forEach(x=>x.remove());
-  const kids=[...box.children],total=box.textContent.length||1;let keep='',size=0,shown=0;
-  for(const k of kids){if(shown&&(size>=total*0.22&&size>=700))break;keep+=k.outerHTML;size+=k.textContent.length;shown++}
-  const heads=kids.slice(shown).filter(k=>k.tagName==='H3').map(k=>k.textContent);
+  // same amount as the Google preview page: whole sections, about a quarter of the notes
+  const kids=[...box.children],parts=[];kids.forEach(k=>{if(k.tagName==='H3'||!parts.length)parts.push([]);parts[parts.length-1].push(k)});
+  const len=p=>p.reduce((a,k)=>a+k.outerHTML.length,0),total=parts.reduce((a,p)=>a+len(p),0)||1;let kp=[],size=0;
+  for(const pt of parts){if(kp.length&&size+len(pt)>Math.max(1400,total*0.3))break;kp.push(pt);size+=len(pt);if(size>=total*0.25&&size>=900)break}
+  if(kp.length===parts.length&&parts.length>1)kp.pop();
+  const keep=kp.flat().map(k=>k.outerHTML).join(''),heads=parts.slice(kp.length).map(p=>p[0]).filter(k=>k.tagName==='H3').map(k=>k.textContent);
   const free=t.q.filter(q=>!q.lk).length,pro=t.q.length-free;
   main.innerHTML=`<article class="lockpv"><div class="crumb"><a href="#${p.id}">${esc(p.s.name)} · ${esc(p.board)}</a> · ${esc(t.y)} · Topic ${t.i+1} of ${d.all.length}</div>
   <div class="th"><h1>${esc(t.t)}</h1></div><div class="notes">${keep}</div>
@@ -782,12 +787,12 @@ async function route(){
  $('#back').hidden=h==='home';{const hb=document.getElementById('homebtn');if(hb)hb.hidden=h==='home'}
  if(h.startsWith('search/')){let v='';try{v=decodeURIComponent(h.slice(7))}catch(e){}if(document.activeElement!==$('#q'))$('#q').value=v;if(v)search(v);else home();window.scrollTo(0,0);return}
  {const g=gateFor(h);if(g){if(!authReady){prevKey='';main.innerHTML='<p class="ahint" style="padding:40px 0">Loading…</p>';return}
-  lockedPage(g,h);markTab('');if(!same){animate();if(!adlg.open){amode='signup';rememberDest(h);authForm('Create a free account to open '+g+'.');adlg.dataset.gate='1';adlg.showModal()}}window.scrollTo(0,0);return}}
+  lockedPage(g,h);markTab('');if(!same){animate();if(!adlg.open&&!userNav){amode=/[?&]login=1/.test(location.search)?'login':'signup';rememberDest(h);authForm('Create a free account to open '+g+'.');adlg.dataset.gate='1';adlg.showModal()}}window.scrollTo(0,0);return}}
  if(window.toolRoute&&await toolRoute(h,same))return;
  if(h.startsWith('subj-')&&SUBJ[h.slice(5)]){cur=curT=null;subject(SUBJ[h.slice(5)]);markTab(h);window.scrollTo(0,0);if(!same)animate();return}
  let m=h.match(/^(.+)-(\d+)$/);let id=m&&SPEC[m[1]]?m[1]:h,ti=m&&SPEC[m[1]]?+m[2]:null;
  const p=SPEC[id];
- if(!p){cur=curT=null;home();if(!same)animate();return}
+ if(!p){cur=curT=null;home();if(!same)animate();if(h!=='home'&&h!=='')toast("That page doesn't exist, so here's the home page.",4000);return}
  if(!p.ready){subject(p.s);if(!same)animate();return}
  let d;try{d=await load(id)}catch(e){solo(true);main.innerHTML='<p>Sorry — these notes could not be loaded. Check your connection and refresh.</p>';return}
  if(cur!==id)filter='';
@@ -853,7 +858,7 @@ async function ensureUsername(){
 }
 function drawAcct(){
  acctBtn.innerHTML=me?'My account':'Log in<span class="long"> or sign up</span>';
- acctBtn.classList.toggle('in',!!me);
+ acctBtn.classList.toggle('in',!!me);if(typeof drawToolsNav==='function')try{drawToolsNav()}catch(e){}
  const hb=document.getElementById('homeacct');
  if(hb)hb.innerHTML=homeAcctHTML();
 }
@@ -951,7 +956,7 @@ function accountPanel(){
  adlg.innerHTML=`<div class="dh"><h3>My account</h3><button class="ax" type="button" aria-label="Close">×</button></div>
  <div class="db aform"><p>Signed in as <strong>${esc(uname()||'(no username yet)')}</strong><br><small class="lsub">You log in with ${esc(me.email||'your email')}</small></p>
  ${profile&&profile.year?`<p>${esc(profile.year)}<br>${(profile.subjects||[]).map(x=>{const s=SUBJ[x.s];if(!s)return'';const p=x.b&&SPEC[x.b];return esc(s.name)+(p?' ('+esc(p.board)+')':'')}).filter(Boolean).join(', ')}</p>`:''}
- <p>Plan: <strong>${esc(window.planInfo?planInfo().t:'Free')}</strong>${window.planPrice&&planPrice()?`<br><small class="lsub">${esc(planPrice())}</small>`:''} · <a href="#pro" onclick="this.closest('dialog').close()">${window.planInfo&&planInfo().k==='pro'?'Manage or cancel':window.planInfo&&planInfo().k==='gift'?'About your Pro':'See Pro'}</a></p>
+ <p>Plan: <strong>${esc(window.planInfo?planInfo().t:'Free')}</strong>${window.planPrice&&planPrice()?`<br><small class="lsub">${esc(planPrice())}</small>`:''}<br><a href="#pro" onclick="this.closest('dialog').close()">${window.planInfo&&planInfo().k==='pro'?'Manage or cancel':window.planInfo&&planInfo().k==='gift'?'About your Pro':'See Pro'}</a></p>
  <button class="btn primary wide" type="button" id="aq">Change year and subjects</button>
  <button class="btn wide" type="button" id="aun">Change username</button>
  <button class="btn wide" type="button" id="apw">Change password</button>
@@ -980,9 +985,9 @@ function confirmDel(){
   <label><span>Type <b>DELETE</b> to confirm</span><input id="delword" autocomplete="off" autocapitalize="characters" spellcheck="false"></label>
   <div class="delbtns"><button class="btn" type="button" id="delno">Keep my account</button><button class="btn danger" type="button" id="delyes" disabled>Delete my account</button></div></div>`);
   b.hidden=true;const w=$('#delword'),y=$('#delyes');
-  w.oninput=()=>{y.disabled=w.value.trim().toUpperCase()!=='DELETE'};
+  w.oninput=()=>{y.disabled=w.value.trim()!=='DELETE'};
   $('#delno').onclick=()=>{$('#delbox').remove();b.hidden=false;delete b.dataset.sure};
-  y.onclick=()=>{if(w.value.trim().toUpperCase()==='DELETE'){b.dataset.typed=1;b.onclick()}};
+  y.onclick=()=>{if(w.value.trim()==='DELETE'){b.dataset.typed=1;b.onclick()}};
   setTimeout(()=>{w.focus({preventScroll:true});$('#delbox').scrollIntoView({block:'nearest',behavior:'smooth'})},30);return false}
  return !!b.dataset.typed;
 }
@@ -1145,7 +1150,7 @@ function addXP(n){
  saveStudy();drawToolsNav();
 }
 window.addXP=addXP;
-window.recordQ=function(key,ok){const r=study.results[key]||{c:0,n:0};r.n++;r.c+=ok?1:0;r.t=today();study.results[key]=r;addXP(2)};
+window.recordQ=function(key,ok,qk){if(qk){const m=study.stats.qm=study.stats.qm||{};if(m[qk]===today())return false;m[qk]=today();for(const k of Object.keys(m))if(m[k]<addDays(today(),-30))delete m[k]}const r=study.results[key]||{c:0,n:0};r.n++;r.c+=ok?1:0;r.t=today();study.results[key]=r;addXP(2)};
 window.queueCard=function(k){study.srs[k]=Object.assign({e:2.3,i:0,r:0},study.srs[k]||{},{due:today()});saveStudy();drawToolsNav()};
 // 10 points for marking a topic revised, once per topic per day
 window.tickXP=function(key){const tk=study.stats.tk=study.stats.tk||{};if(tk[key]===today())return;tk[key]=today();for(const k of Object.keys(tk))if(tk[k]<addDays(today(),-30))delete tk[k];addXP(10)};
@@ -1168,9 +1173,9 @@ async function refreshSub(){
  sub=r1.data||null;grant=(r2&&!r2.error&&r2.data)||null;drawToolsNav();
  if(isPro()){let ch=false;for(const id in cache)if(!cache[id].proMerged){await mergePro(id,cache[id]);ch=ch||cache[id].proMerged}if(ch&&cur)route()}
 }
-function planInfo(){if(grantOn()&&!subPro())return {k:'gift',t:'Pro (free access)'+(grant.expires_at?` · until ${new Date(grant.expires_at).toLocaleDateString('en-GB')}`:'')};if(!sub)return {k:'free',t:'Free'};const end=sub.current_period_end?new Date(sub.current_period_end):null,left=end?Math.max(0,Math.ceil((end-new Date())/864e5)):null;
+function planInfo(){if(grantOn()&&!subPro())return {k:'gift',t:'Pro (free access)'+(grant.expires_at?` · until ${fmtDate(today(new Date(grant.expires_at)))}`:'')};if(!sub)return {k:'free',t:'Free'};const end=sub.current_period_end?new Date(sub.current_period_end):null,left=end?Math.max(0,Math.ceil((end-new Date())/864e5)):null;
  if(sub.status==='trialing'&&!sub.stripe_subscription)return isPro()?{k:'trial',t:`Pro trial · ${left} day${left===1?'':'s'} left`,left}:{k:'ended',t:'Free (your trial has ended)'};
- return isPro()?{k:'pro',t:'Pro'+(sub.plan_interval?(sub.plan_interval==='year'?' (yearly)':' (monthly)'):'')+(end?(sub.cancel_at_period_end?` · ends ${end.toLocaleDateString('en-GB')}`:` · renews ${end.toLocaleDateString('en-GB')}`):'')}:{k:'lapsed',t:'Free (Pro has ended)'}}
+ return isPro()?{k:'pro',t:'Pro'+(sub.plan_interval?(sub.plan_interval==='year'?' (yearly)':' (monthly)'):'')+(end?(sub.cancel_at_period_end?` · ends ${fmtDate(today(end))}`:` · renews ${fmtDate(today(end))}`):'')}:{k:'lapsed',t:'Free (Pro has ended)'}}
 window.planInfo=planInfo;
 function planPrice(){const P=CFG.prices||{};if(!sub||!subPro()||!sub.stripe_subscription)return '';const y=sub.plan_interval==='year';const base=y?(P.year||'£75 + VAT a year'):(P.month||'£8 + VAT a month');const note=y?(P.yearNote||''):(P.monthNote||'');const vat=(note.match(/£[\d.]+ a (?:year|month) with UK VAT/)||[''])[0];return `${y?'Yearly':'Monthly'} plan: ${base}${vat?' ('+vat+')':''}`}
 window.planPrice=planPrice;
@@ -1269,6 +1274,7 @@ const SUPD={'⁰':'0','¹':'1','²':'2','³':'3','⁴':'4','⁵':'5','⁶':'6','
 const normUnit=u=>String(u||'').replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g,c=>SUPD[c]).replace(/\^/g,'').replace(/\*/g,' ').replace(/\s*\/\s*([a-zA-Zμ°Ω]+)(\d*)/g,(m,x,n)=>' '+x+'-'+(n||'1')).replace(/\s+/g,'').replace(/^degrees?$/i,'°').toLowerCase();
 function parseNumX(s,hasVar){
  s=String(s).trim().replace(/[−–]/g,'-').replace(/^[a-zA-Zθ]\w*\s*(?:\([^)]*\))?\s*=\s*/,'').replace(/^\+/,'');
+ s=s.replace(/(\d)?\s*([½⅓⅔¼¾⅕⅛])/g,(m,d,f)=>{const v={'½':'1/2','⅓':'1/3','⅔':'2/3','¼':'1/4','¾':'3/4','⅕':'1/5','⅛':'1/8'}[f];return d?`(${d}+${v})`:v});
  let pct=false;if(/%$/.test(s)){pct=true;s=s.slice(0,-1).trim()}
  // hexadecimal and binary (Computer Science)
  if(/^0x[0-9a-f]+$/i.test(s))return {v:parseInt(s.slice(2),16),sf:99,pct,unit:'',exact:1};if(/^0b[01]+$/i.test(s))return {v:parseInt(s.slice(2),2),sf:99,pct,unit:'',exact:1};
@@ -1342,7 +1348,7 @@ async function testsPage(){
  $('#tgo').onclick=async()=>{
   const id=$('#tspec').value,type=$('#ttype').value,n=+$('#tn').value,d=await getSpec(id);
   let pool=[];const add=tp=>tp.q.forEach((q,j)=>{if(!q.lk)pool.push({tp,j})});
-  const usable=d.all.filter(t=>t.q.length&&!t.pro);
+  const usable=d.all.filter(t=>t.q.length&&!t.pro&&!/exam guide/i.test(t.t));
   if(type==='topic')add(d.all[+$('#ttopic').value]);
   else if(type==='rev'){usable.filter(t=>done[t.key]).forEach(add);if(!pool.length){toast("You haven't marked any topics as revised in this subject yet.");return}}
   else if(type==='weak'){const sc=t=>{const r=study.results[t.key];return r&&r.n?r.c/r.n:null};const all=usable.filter(t=>sc(t)!==null).sort((a,b)=>sc(a)-sc(b));if(!all.length){toast(`No scores yet for ${SPEC[id].s.name}. Do a test, flashcards or practice questions in this subject first, so we can find your weak topics.`,6000);return}const weak=all.filter(t=>sc(t)<0.85);if(!weak.length)toast(`No weak topics in ${SPEC[id].s.name}: every topic you've practised is 85% or above. Here are your lowest-scoring ones.`,6000);(weak.length?weak:all).slice(0,4).forEach(add)}
@@ -1416,7 +1422,7 @@ async function progressPage(){
  const top=`<div class="dash"><div class="stat stk"><b>🔥 ${st}</b><span>day streak</span></div><div class="stat"><b>${days[today()]||0}/${study.stats.goal}</b><span>points today</span><div class="meter"><i style="width:${Math.min(100,100*(days[today()]||0)/study.stats.goal)}%"></i></div></div><div class="stat"><b>${dueCount()}</b><span>flashcards due</span></div></div>
  <div class="tcard"><h3>Last 4 weeks</h3><p class="ahint" style="margin-top:0">Each square is a day, oldest first; today is the last square. Darker means more points.</p><div class="heatdays" aria-hidden="true">${dl}</div><div class="heat" role="img" aria-label="Points on each of the last 28 days">${cal}</div><div class="heatleg" aria-hidden="true">Less <i></i><i class="l1"></i><i class="l2"></i><i class="l3"></i> More</div><p class="ahint">Points: 10 for marking a topic revised, 2 per test question, 1 per flashcard. Daily goal: <select id="goal">${[10,20,30,50,80].map(g=>`<option ${g===study.stats.goal?'selected':''}>${g}</option>`).join('')}</select></p></div>`;
  if(!isPro()){let lists='';for(const id of readySpecs()){const d=await getSpec(id),p=SPEC[id],tps=d.all.filter(t=>!t.pro&&!/exam guide/i.test(t.t));const nd=tps.filter(t=>done[t.key]).length;
-   lists+=`<div class="tcard"><h3 style="color:${p.s.col}">${esc(p.s.name)} <small>${esc(p.board)}</small></h3><p class="ahint">${nd} of ${plural(tps.length,'topic')} marked revised</p><table class="tbl"><tr><th>Topic</th><th>Revised</th><th>Questions and cards tried</th></tr>${tps.map(t=>{const r=study.results[t.key];return `<tr><td><a href="#${t.key}">${esc(t.t)}</a></td><td>${done[t.key]?'✓':'—'}</td><td>${r&&r.n?r.n:'—'}</td></tr>`}).join('')}</table></div>`}
+   lists+=`<div class="tcard"><h3 style="color:${p.s.col}">${esc(p.s.name)} <small>${esc(p.board)}</small></h3><p class="ahint">${nd} of ${plural(tps.length,'topic')} marked revised (the Pro exam-technique guides aren't counted)</p><table class="tbl"><tr><th>Topic</th><th>Revised</th><th>Questions and cards tried</th></tr>${tps.map(t=>{const r=study.results[t.key];return `<tr><td><a href="#${t.key}">${esc(t.t)}</a></td><td>${done[t.key]?'✓':'—'}</td><td>${r&&r.n?r.n:'—'}</td></tr>`}).join('')}</table></div>`}
   main.innerHTML=`<section class="tool"><h1>Progress</h1><p class="lede">Your streak, points and which topics you've revised. Pro adds your accuracy on every topic and a "revise next" list of your weakest topics.</p>${top}${lists||'<p>Pin some subjects to see your topics here.</p>'}${proGate('Accuracy for every topic, and what to revise next,')}</section>`;$('#goal').onchange=e=>{study.stats.goal=+e.target.value;saveStudy();progressPage()};return}
  const specs=readySpecs();let body='';
  for(const id of specs){const d=await getSpec(id),p=SPEC[id];
@@ -1527,9 +1533,9 @@ function proPage(success){
  const cell=v=>v===1?'✓':v===0?'—':esc(v);
  main.innerHTML=`<section class="tool pro"><div class="gbadge">PRO</div><h1>${pro?"You're on Pro":'Revise smarter with Pro'}</h1>
  ${success&&!pro?`<p class="amsg ok" id="psucc">Payment received. Switching on Pro for your account… this can take a few seconds.</p>`:''}
- <p class="lede">${pro?(sub&&sub.status==='trialing'&&!sub.stripe_subscription?`You're on a free trial until ${new Date(sub.current_period_end).toLocaleDateString('en-GB')}. Upgrade any time to keep Pro afterwards.`:`Thanks for supporting the site.${planPrice()?` <strong>${esc(planPrice())}.</strong>`:''}${sub&&sub.current_period_end?(sub.cancel_at_period_end?` You've cancelled, so Pro ends on ${new Date(sub.current_period_end).toLocaleDateString('en-GB')} and you won't be charged again.`:` It renews on ${new Date(sub.current_period_end).toLocaleDateString('en-GB')}.`):''}`):`Everything in the free plan, plus the tools that turn notes into marks. ${esc(P.year&&P.month?P.month+' or '+P.year:price)}, cancel any time.`}</p>
+ <p class="lede">${pro?(sub&&sub.status==='trialing'&&!sub.stripe_subscription?`You're on a free trial until ${fmtDate(today(new Date(sub.current_period_end)))}. Upgrade any time to keep Pro afterwards.`:`Thanks for supporting the site.${planPrice()?` <strong>${esc(planPrice())}.</strong>`:''}${sub&&sub.current_period_end?(sub.cancel_at_period_end?` You've cancelled, so Pro ends on ${fmtDate(today(new Date(sub.current_period_end)))} and you won't be charged again.`:` It renews on ${fmtDate(today(new Date(sub.current_period_end)))}.`):''}`):`Everything in the free plan, plus the tools that turn notes into marks. ${esc(P.year&&P.month?P.month+' or '+P.year:price)}, cancel any time.`}</p>
  <table class="tbl cmp"><tr><th></th><th>Free</th><th>Pro</th></tr>${rows.map(r=>`<tr><td>${r[0]}</td><td>${cell(r[1])}</td><td>${cell(r[2])}</td></tr>`).join('')}</table>
- <div class="pbtns">${grantOn()&&!subPro()?`<p class="ahint">Your account has free Pro access, so there's nothing to pay.</p>`:`${!sub?`<button class="btn primary big" id="ptrial">Try Pro free for 7 days</button><p class="ahint">No card needed. Nothing is charged, and it ends by itself after 7 days.</p>`:''}${pro&&sub&&sub.status==='trialing'&&!sub.stripe_subscription&&pay?`${buyBtns()}<p class="ahint">Upgrading ends your free trial straight away: your first paid month starts today. To use the rest of your trial first, upgrade on its last day.</p>`:pro?(sub&&sub.stripe_subscription?`<button class="btn" id="pmanage">Manage or cancel subscription</button><p class="ahint">Opens Stripe's secure billing page: cancel (Pro stays on until the end of the month you've paid for), change your card or download invoices.</p>`:''):(pay?buyBtns():'<p class="amsg">Payments aren\'t switched on yet. Check back soon!</p>')}`}</div>
+ <div class="pbtns">${grantOn()&&!subPro()?`<p class="ahint">Your account has free Pro access, so there's nothing to pay.</p>`:`${!sub?`<button class="btn primary big" id="ptrial">Try Pro free for 7 days</button><p class="ahint">No card needed. Nothing is charged, and it ends by itself after 7 days.</p>`:''}${pro&&sub&&sub.status==='trialing'&&!sub.stripe_subscription&&pay?`${buyBtns()}<p class="ahint">Upgrading ends your free trial straight away: your first paid month starts today. To use the rest of your trial first, upgrade on its last day.</p>`:pro?(sub&&sub.stripe_subscription?`<button class="btn" id="pmanage">Manage or cancel subscription</button><p class="ahint">Opens Stripe's secure billing page: cancel (Pro stays on until the end of the ${sub&&sub.plan_interval==='year'?'year':'month'} you've paid for), change your card or download invoices.</p>`:''):(pay?buyBtns():'<p class="amsg">Payments aren\'t switched on yet. Check back soon!</p>')}`}</div>
  ${!pro&&pay&&/test_/.test(Object.values(L).join(' ')+pay)?`<p class="ahint">⚠ Test mode: no real money is taken. Use card number 4242 4242 4242 4242, any future expiry date and any 3-digit CVC.</p>`:''}
  <div class="pfaq"><h2>For parents and carers</h2>
  <details><summary>What does my child get?</summary><p>Every practice question with full worked answers (free accounts get the first ${FREE_Q} in each topic), timed tests, unlimited flashcards, accuracy for every topic, a revision planner, exam-technique guides, all the long-answer practice, PDFs and offline notes. The notes themselves are free.</p></details>
@@ -1559,15 +1565,17 @@ async function groupsPage(){
  const needName=()=>{if(!(profile&&(profile.display_name||profile.username))){toast('Save your name in groups first.');$('#gname').focus();return true}};
  $('#gjoin').onclick=async()=>{if(needName())return;const c=$('#gcode').value.replace(/[^A-Za-z0-9]/g,'').toUpperCase();$('#gcode').value=c;if(c.length!==6&&c.length!==8){toast(`Group codes are 8 letters and numbers (older ones are 6). That one has ${c.length}.`);$('#gcode').focus();return}
   const pv=await sb.rpc('group_preview',{gcode:c});if(pv.error){if(/no group/i.test(pv.error.message||''))toast('No group or class has that code. Check it with the person who gave it to you.',6000);else showErr("Couldn't check that code",pv.error);return}const gp=Array.isArray(pv.data)?pv.data[0]:pv.data;if(!gp){toast('No group has that code.');return}
+  if((window.myCodes||[]).includes(c)&&!gp.is_owner){toast(`You're already in “${gp.name}”.`);return}
   if(gp.is_owner){toast("That's your own "+(gp.kind==='class'?'class':'group')+": you're already in it.");return}
   if(gp.blocked){toast(`You were removed from this ${gp.kind==='class'?'class':'group'}. Ask the person who runs it to let you back in.`,7000);return}
-  const cls=gp.kind==='class';$('#gconf').innerHTML=`<div class="amsg" style="margin-top:12px"><p><strong>${cls?'Join the class':'Join the study group'} “${esc(gp.name)}”</strong>, ${cls?'run by':'created by'} <strong>${esc(gp.owner_name)}</strong>${gp.owner_username&&gp.owner_username!==gp.owner_name?` (username ${esc(gp.owner_username)})`:''} · ${plural(gp.members,'member')}.</p>${cls?'<p class="ahint">Sixthwise doesn\'t check who runs a class. Only join if your teacher gave you this code themselves, in class or through your school.</p>':''}<p>${cls?`${esc(gp.owner_name)} will see your name in groups, which topics you've ticked as revised, your points this week, when you were last active and your practice scores, topic by topic. They won't see your email address or anything you write in Long answers.`:"Members see each other's name in groups and points this week."} Check this is the right ${cls?'teacher':'group'} before joining.</p><button class="btn primary" id="gyes">Join</button> <button class="btn" id="gno">Cancel</button></div>`;
+  const cls=gp.kind==='class';$('#gconf').innerHTML=`<div class="amsg" style="margin-top:12px"><p><strong>${cls?'Join the class':'Join the study group'} “${esc(gp.name)}”</strong>, ${cls?'run by':'created by'} <strong>${esc(gp.owner_name)}</strong>${gp.owner_username&&gp.owner_username!==gp.owner_name?` (username ${esc(gp.owner_username)})`:''} · ${plural(gp.members+1,'member')} including the person who runs it.</p>${cls?'<p class="ahint">Sixthwise doesn\'t check who runs a class. Only join if your teacher gave you this code themselves, in class or through your school.</p>':''}<p>${cls?`${esc(gp.owner_name)} will see your name in groups, which topics you've ticked as revised, your points this week, when you were last active and your practice scores, topic by topic. They won't see your email address or anything you write in Long answers.`:"Members see each other's name in groups and points this week."} Check this is the right ${cls?'teacher':'group'} before joining.</p><button class="btn primary" id="gyes">Join</button> <button class="btn" id="gno">Cancel</button></div>`;
   $('#gno').onclick=()=>{$('#gconf').innerHTML=''};$('#gyes').onclick=async()=>{$('#gyes').disabled=true;
   const {data,error}=await sb.rpc('join_group',{gcode:c});if(error){if(/removed/i.test(error.message||''))toast(error.message,7000);else showErr("Couldn't join",error);$('#gyes').disabled=false;return}const g=Array.isArray(data)?data[0]:data;toast(g&&g.kind==='class'?`Joined ${g.name}. Your teacher can now see your progress.`:`Joined ${g?g.name:'the group'}.`);groupsPage()}};
  $('#gmake').onclick=async()=>{if(needName())return;const n=$('#gnew').value.trim(),k=$('#gkind').value;if(!n){toast('Give it a name.');return}if(k==='class'&&!isPro()){location.hash='pro';toast('Creating a class needs Pro.');return}
   const {error}=await sb.rpc('create_group',{gname:n,gkind:k});if(error){showErr("Couldn't create it",error);return}toast('Created. Share the code so people can join.');groupsPage()};
  const {data:gs,error}=await sb.from('groups').select('*');
  if(error){$('#glist').innerHTML='';showErr("Couldn't load groups",error);return}
+ window.myCodes=(gs||[]).map(g=>g.code);
  if(!gs||!gs.length){$('#glist').innerHTML='<p class="ahint">You\'re not in any groups yet.</p>';return}
  let html='';
  for(const g of gs){const mine=g.owner===me.id;let board='';
@@ -1596,7 +1604,7 @@ async function classPage(id){
  sb.rpc('blocked_members',{gid:id}).then(({data:bl,error:be})=>{if(be||!bl||!bl.length)return;main.querySelector('section.tool').insertAdjacentHTML('beforeend',`<div class="tcard"><h3>Removed students</h3><p class="ahint">They can't rejoin, even with a new code, unless you let them back in.</p><ul>${bl.map(x=>`<li>${esc(x.name)} <button class="linkbtn" data-unb="${esc(x.user_id)}">Let back in</button></li>`).join('')}</ul></div>`);main.querySelectorAll('[data-unb]').forEach(b=>b.onclick=async()=>{const {error}=await sb.rpc('unblock_member',{gid:id,uid:b.dataset.unb});if(error){showErr("Couldn't do that",error);return}toast('They can now rejoin with the class code.');classPage(id)})});
  main.querySelectorAll('th.sortable').forEach(th=>th.onclick=()=>{const c=+th.dataset.c,tb=$('#ctbl'),rows=[...tb.querySelectorAll('tr')].slice(1),dir=th.dataset.d=th.dataset.d==='1'?'-1':'1',key=tr=>{const x=r[rows.indexOf(tr)]||{};return [x.name,x.revised,x.week_points,x.last_active||'',x.test_total?x.test_correct/x.test_total:-1][c]};
   const vals=new Map(rows.map(tr=>[tr,key(tr)]));rows.sort((a,b)=>{const p=vals.get(a),q=vals.get(b);return (p<q?-1:p>q?1:0)*+dir});rows.forEach(tr=>tb.appendChild(tr))});
- const b=$('#csv');if(b)b.onclick=()=>{const lines=[['Student','Topics revised','Points this week','Last active','Correct','Attempted'],...r.map(x=>[x.name,x.revised,x.week_points,x.last_active||'',x.test_correct,x.test_total])].map(l=>l.map(v=>{let t=String(v);if(/^[=+\-@]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`}).join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download=(g?g.name:'class')+'.csv';a.click()};
+ const b=$('#csv');if(b)b.onclick=()=>{const lines=[['Student','Topics revised','Points this week','Last active','Correct','Attempted'],...r.map(x=>[x.name,x.revised,x.week_points,x.last_active||'',x.test_correct,x.test_total])].map(l=>l.map(v=>{let t=String(v);if(/^[=+\-@]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`}).join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=((g?g.name:'class').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'class')+'.csv';a.click()};
 }
 
 async function classTopics(gid){
@@ -1607,11 +1615,11 @@ async function classTopics(gid){
  const ids=Object.keys(cnt).sort((a,b)=>cnt[b]-cnt[a]);
  if(!ids.length){sel.innerHTML='<option value="">No activity yet</option>';$('#tview').innerHTML='<p class="ahint">Nothing to show until students tick topics or practise.</p>';return}
  sel.innerHTML=ids.map(s=>`<option value="${s}">${esc(SPEC[s].s.name)} (${esc(SPEC[s].board)})</option>`).join('');
- const ys=$('#tvy');const draw=async()=>{const s=sel.value,d=await getSpec(s),n=rows.length;const yl=[...new Set(d.all.map(t=>t.y))];if(ys.dataset.s!==s){ys.dataset.s=s;ys.innerHTML='<option value="">All years</option>'+yl.map(y=>`<option>${esc(y)}</option>`).join('')}
+ const ys=$('#tvy');if(classTopics.s&&ids.includes(classTopics.s))sel.value=classTopics.s;let csvRows=[];const draw=async()=>{const s=sel.value,d=await getSpec(s),n=rows.length;classTopics.s=s;const yl=[...new Set(d.all.map(t=>t.y))];if(ys.dataset.s!==s){ys.dataset.s=s;ys.innerHTML='<option value="">All years</option>'+yl.map(y=>`<option>${esc(y)}</option>`).join('');if(classTopics.y&&yl.includes(classTopics.y))ys.value=classTopics.y}classTopics.y=ys.value;csvRows=[];
   $('#tview').innerHTML=`<table class="tbl tview"><tr><th>Topic</th><th>Ticked revised</th><th>Average score</th><th>Below 60%</th></tr>${d.all.filter(t=>!t.pro&&(!ys.value||t.y===ys.value)).map(t=>{const rv=rows.filter(x=>x.done&&x.done[t.key]).length,tr=rows.filter(x=>x.results&&x.results[t.key]&&x.results[t.key].n);const acc=tr.length?tr.reduce((a,x)=>a+x.results[t.key].c/x.results[t.key].n,0)/tr.length:null;const weak=tr.filter(x=>x.results[t.key].c/x.results[t.key].n<0.6).map(x=>x.name);
-   return `<tr><td>${esc(t.t)}</td><td>${rv}/${n}</td><td class="${acc!==null&&acc<0.6?'low':''}">${acc===null?'—':Math.round(100*acc)+'% <small>('+tr.length+' tried)</small>'}</td><td>${weak.map(esc).join(', ')||''}</td></tr>`}).join('')}</table>`};
+   csvRows.push([t.t,rv,n,acc===null?'':Math.round(100*acc),tr.length,weak.join('; ')]);return `<tr><td>${esc(t.t)}</td><td>${rv}/${n}</td><td class="${acc!==null&&acc<0.6?'low':''}">${acc===null?'—':Math.round(100*acc)+'% <small>('+tr.length+' tried)</small>'}</td><td>${weak.map(esc).join(', ')||''}</td></tr>`}).join('')}</table>`};
  sel.onchange=draw;ys.onchange=draw;draw();
- const tc=$('#tcsv');if(tc)tc.onclick=()=>{const tb=$('#tview table');if(!tb)return;const lines=[...tb.querySelectorAll('tr')].map(tr=>[...tr.children].map(td=>{let t=td.textContent.trim();if(/^[=+\-@]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`}).join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([lines.join('\n')],{type:'text/csv'}));a.download='topics-'+sel.value+(ys.value?'-'+ys.value.replace(/\W+/g,'-'):'')+'.csv';a.click()};
+ const tc=$('#tcsv');if(tc)tc.onclick=()=>{const lines=[['Topic','Students who ticked it revised','Students in class','Average score (%)','Students who tried it','Below 60%'],...csvRows].map(l=>l.map(v=>{let t=String(v);if(/^[=+\-@]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`}).join(','));const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'}));a.download=('topics-'+sel.value+(ys.value?'-'+ys.value:'')).replace(/[^A-Za-z0-9]+/g,'-').replace(/-+$/,'')+'.csv';a.click()};
 }
 
 // ---------- long answers: 6-mark questions, extended responses and essays ----------
@@ -1764,14 +1772,15 @@ drawToolsNav();
 addEventListener('hashchange',()=>{const t=$('#toast');if(t)t.classList.remove('on')});
 // tap or click a diagram to see it full size
 let figdlg=null;
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.matches&&e.target.matches('.notes .fig svg')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
 document.addEventListener('click',e=>{const svg=e.target.closest&&e.target.closest('.notes .fig svg');if(!svg)return;
  if(!figdlg){figdlg=document.createElement('dialog');figdlg.id='figdlg';document.body.appendChild(figdlg);figdlg.addEventListener('click',ev=>{if(ev.target===figdlg)figdlg.close()})}
- const cap=svg.parentNode.querySelector('figcaption');figdlg.innerHTML=`<div class="dh"><h3>${cap?cap.innerHTML:'Diagram'}</h3><button class="ax" type="button" aria-label="Close">×</button></div><div class="fz"><figure class="fig">${svg.outerHTML}</figure></div><p class="ahint" style="padding:0 14px 12px">Scroll or pinch to move around.</p>`;
+ const cap=svg.parentNode.querySelector('figcaption');let ct='Diagram';if(cap){const c2=cap.cloneNode(true);c2.querySelectorAll('.zoomhint').forEach(x=>x.remove());ct=c2.innerHTML}figdlg.innerHTML=`<div class="dh"><h3>${ct}</h3><button class="ax" type="button" aria-label="Close">×</button></div><div class="fz"><figure class="fig">${svg.outerHTML}</figure></div><p class="ahint" style="padding:0 14px 12px">Scroll or pinch to move around.</p>`;
  figdlg.querySelector('.ax').onclick=()=>figdlg.close();figdlg.showModal()});
 // keyboard users: a skip link, and focus moves to the new page's heading after navigating
 {const sk=document.createElement('button');sk.className='skip';sk.type='button';sk.textContent='Skip to main content';sk.onclick=()=>{main.setAttribute('tabindex','-1');main.focus()};document.body.prepend(sk)}
 let kbNav=false;addEventListener('keydown',e=>{if(e.key==='Tab'||e.key==='Enter'||e.key===' ')kbNav=true},true);addEventListener('pointerdown',()=>{kbNav=false},true);
-addEventListener('hashchange',()=>{if(!kbNav)return;setTimeout(()=>{if(document.querySelector('dialog[open]'))return;const h=main.querySelector('h1');if(h&&!main.contains(document.activeElement)){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},450)});
+addEventListener('hashchange',()=>{if(!kbNav)return;setTimeout(()=>{if(document.querySelector('dialog[open]')||document.activeElement===$('#q'))return;const h=main.querySelector('h1');if(h&&!main.contains(document.activeElement)){h.setAttribute('tabindex','-1');h.focus({preventScroll:true})}},450)});
 
 function proGateHTML(w){return proGate(w)}
 
