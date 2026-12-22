@@ -1,0 +1,24 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; object-src 'none'; base-uri 'self'; frame-src 'none'"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="/favicon.ico" sizes="48x48"><link rel="icon" type="image/png" sizes="96x96" href="/icon-96.png"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png"><link rel="manifest" href="/site.webmanifest">
+<title>Object-oriented programming | Computer Science (OCR) A level revision notes</title><meta name="description" content="Object-oriented programming: Computer Science OCR revision notes. The idea of OOP In procedural programming, a program is a list of procedures that act on separate data. In object-orient"><link rel="canonical" href="https://sixthwise.co.uk/t/cs-ocr-16.html">
+<link rel="stylesheet" href="notes.css"><link rel="stylesheet" href="/js/katex/katex.min.css"><script defer src="/js/katex/katex.min.js"></script><script defer src="/js/katex/auto-render.min.js" onload="renderMathInElement(document.body,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})"></script></head><body style="--c:#1b5cff"><header class="seohead"><a href="../index.html">Sixthwise · A level</a><a href="index.html">All topics</a></header>
+<main class="seo"><p class="crumb">Computer Science · OCR · Year 2</p><h1>Object-oriented programming</h1><p class="chip spec">Spec: OCR H446 1.2.4 Types of programming language (object-oriented)</p><div class="notes pv"><h3 id="s0">The idea of OOP</h3><p>In <strong>procedural</strong> programming, a program is a list of procedures that act on separate data. In <strong>object-oriented programming (OOP)</strong>, data and the code that works on it are bundled together into <strong>objects</strong>, which model real-world things. This makes large programs easier to organise, reuse and maintain.</p><h3 id="s1">Classes and objects</h3><ul><li>A <strong>class</strong> is a <strong>blueprint</strong> or template. It defines what data (<strong>attributes</strong>) and behaviour (<strong>methods</strong>) its objects will have.</li><li>An <strong>object</strong> is an <strong>instance</strong> of a class: an actual thing made from the blueprint, with its own attribute values. Creating an object is called <strong>instantiation</strong>.</li></ul><p>Think of "Car" as a class, and "my red Fiesta" and "your blue Golf" as two objects of it. Both have a colour and a speed (attributes) and can accelerate (a method), but their values differ. A <strong>constructor</strong> is a special method that runs when an object is created, usually to set the starting values of its attributes. In OCR pseudocode it's called <code>new</code>.</p><pre><code>class Pet
+    private name
+    private energy
+
+    public procedure new(givenName)
+        name = givenName
+        energy = 10
+    endprocedure
+
+    public procedure play()
+        energy = energy - 3
+    endprocedure
+
+    public function getEnergy()
+        return energy
+    endfunction
+endclass
+
+rex = new Pet(&quot;Rex&quot;)
+rex.play()
+print(rex.getEnergy())    // 7</code></pre></div><div class="gate"><p class="gt">Sign up free to read the rest of this topic</p><p>Still to come in these notes:</p><ul class="rest"><li>Encapsulation</li><li>Inheritance</li><li>Polymorphism</li><li>Pros and cons of OOP</li></ul><p>A free account also opens 4 practice questions with full worked solutions (3 more come with Pro), flashcards and progress tracking. It takes about 30 seconds.</p><a class="cta" href="../index.html#cs-ocr-16">Sign up free to read the rest →</a><p class="small">Already have an account? <a href="../index.html?login=1#cs-ocr-16">Log in</a></p></div><h2>Practice questions from this topic</h2><ol><li>Explain encapsulation and why it is useful.</li><li>What does <code>super.new(givenName, givenAge)</code> do in the Dog class?</li></ol><p class="small">Answers and worked solutions are on <a href="../index.html#cs-ocr-16">Sixthwise</a>.</p></main><footer class="seo" style="color:var(--mute);font-size:14px">© 2026 Sixthwise · <a href="../legal/terms.html">Terms</a> · <a href="../legal/privacy.html">Privacy</a> · <a href="../legal/refunds.html">Refunds</a> · <a href="../legal/contact.html">Contact</a></footer></body></html>
