@@ -609,10 +609,32 @@ function togglePin(id){
  if(profile&&me&&sb){const subs=(profile.subjects||[]).filter(x=>pins.includes(x.b)||pins.includes('subj-'+x.s));pins.forEach(id=>{const p=SPEC[id];if(p&&!subs.some(x=>x.s===p.s.slug)){subs.push({s:p.s.slug,b:id})}else if(p){const x=subs.find(x=>x.s===p.s.slug);if(x&&!x.b)x.b=id}});profile.subjects=subs;sb.from('profiles').update({subjects:subs,pins,updated_at:new Date().toISOString()}).eq('id',me.id).then(r=>{if(r&&r.error)console.warn(r.error)});drawAcct()}else window.syncPins&&syncPins();
  toast(pins.includes(id)?(SPEC[id]?SPEC[id].s.name:'Subject')+' added to your subjects.':'Removed from your subjects.',2500)}
 
+// The notes live in a private Supabase bucket ("notes") that only signed-in accounts can read. A copy is kept on the
+// device (cache "sw-notes", wiped at logout) and reused until its version changes, so pages stay quick and work offline.
+const NOTES_VER={"maths-aqa":"9a21da79d0","maths-ocra":"7b2bf88cd6","maths-ocrb":"41cb7f136f","maths-edexcel":"d0b0b46200","fmaths-edexcel":"cea9e0675c","biology-aqa":"067d92d9d7","physics-ocra":"70c47fe4f2","cs-ocr":"3a89ab09d2","search":"5f02fffd77","long":"4899aede8d"};const NOTES_C='sw-notes',noteP={};
+async function notesFile(name){
+ if(!me||!sb)throw new Error('signed out');
+ if(noteP[name])return noteP[name];
+ const who=me.id,key='./notes/'+name+'.json';
+ const run=(async()=>{let c=null,old=null;
+  try{c=await caches.open(NOTES_C);const r=await c.match(key);if(r)old=await r.json()}catch(e){}
+  if(old&&old.v===NOTES_VER[name])return old.d;
+  try{const {data,error}=await sb.storage.from('notes').download(name+'.json');if(error)throw error;
+   const txt=await data.text(),j=JSON.parse(txt);
+   if(c&&me&&me.id===who)try{await c.put(key,new Response(txt,{headers:{'Content-Type':'application/json'}}))}catch(e){}
+   return j.d}
+  catch(e){if(old)return old.d;throw e}})();
+ noteP[name]=run;run.catch(()=>{}).finally(()=>{delete noteP[name]});return run;
+}
+function wipeNotes(){for(const id in cache)delete cache[id];for(const k in noteP)delete noteP[k];SIDX=null;SIDXp=null;VOCAB=null;LONGD=null;if('caches' in window)caches.delete(NOTES_C).catch(()=>{})}
 async function load(id,quiet){
+ if(cache[id]&&cache[id].outline&&me)delete cache[id];
  if(cache[id]){if(window.mergePro)await mergePro(id,cache[id]);return cache[id]}
  if(!quiet)main.innerHTML='<p>Loading notes…</p>';
- const r=await fetch(`data/${id}.json`);if(!r.ok)throw new Error('load');const d=await r.json();
+ let d;
+ if(me)d=await notesFile(id);
+ else{const r=await fetch(`data/outline-${id}.json`);if(!r.ok)throw new Error('load');d=await r.json();d.outline=true;if(me)return load(id,quiet)}
+ if(cache[id]&&!cache[id].outline)return cache[id];
  d.all=[];d.years.forEach(y=>y.topics.forEach(t=>{t.y=y.y;t.i=d.all.length;t.key=id+'-'+t.i;d.all.push(t)}));
  cache[id]=d;if(window.mergePro)await mergePro(id,d);return d;
 }
@@ -686,7 +708,7 @@ function editDist(a,b){if(Math.abs(a.length-b.length)>2)return 9;const d=[];for(
 function fixSpelling(w){if(!VOCAB){VOCAB=new Set();const add=t=>String(t).toLowerCase().split(/[^a-z0-9']+/).forEach(x=>{if(x.length>=4)VOCAB.add(x.replace(/'s$/,''))});CAT.cat.forEach(s=>{add(s.name);s.specs.forEach(p=>p.ready&&p.topics.forEach(([tt,st])=>{add(tt);st.forEach(add)}))});if(SIDX)Object.values(SIDX).forEach(a=>a.forEach(add))}
  let ch=false;const out=w.split(' ').map(x=>{if(x.length<4||VOCAB.has(x))return x;let best=null,bd=9;const lim=x.length>=7?2:1;for(const v of VOCAB){if(Math.abs(v.length-x.length)>lim)continue;const dd=editDist(x,v);if(dd<bd||(dd===bd&&v.length===x.length)){bd=dd;best=v}}if(best&&bd<=lim){ch=true;return best}return x});return ch?out.join(' '):null}
 function search(term,corrected){
- if(!SIDX&&!SIDXp)SIDXp=fetch('data/search.json').then(r=>r.json()).then(j=>{SIDX={};j.forEach(([s,i,x])=>{(SIDX[s]=SIDX[s]||[])[i]=x});VOCAB=null;const h=location.hash.slice(1);if(h.startsWith('search/'))route()}).catch(()=>{SIDXp=null});
+ if(me&&!SIDX&&!SIDXp)SIDXp=notesFile('search').then(j=>{SIDX={};j.forEach(([s,i,x])=>{(SIDX[s]=SIDX[s]||[])[i]=x});VOCAB=null;const h=location.hash.slice(1);if(h.startsWith('search/'))route()}).catch(()=>{SIDXp=null});
  const w=normS(term);const hits=[];
  // short words (MAR, PC) and plain words match whole words only, so "mar" doesn't find "summary"
  const re=w.length<=3&&/^[a-z0-9]+$/.test(w)?new RegExp('(^|[^a-z0-9])'+esre(w)+'([^a-z0-9]|$)'):null;
@@ -703,7 +725,7 @@ function search(term,corrected){
  const nMine=hits.filter(h=>!h.mine).length,showAll=srchAll||!nMine||!pins.length,shown=showAll?hits:hits.filter(h=>!h.mine);
  solo(true);cur=curT=null;markTab('');document.body.style.setProperty('--c','#16181d');main.style.maxWidth='900px';
  const firstS=!prevKey.startsWith('search/');
- main.innerHTML=`<h1>Search: “${esc(corrected?term:term)}”</h1>${corrected?`<p class="amsg">No results for “${esc(corrected)}”. Showing results for <strong>${esc(term)}</strong>.</p>`:''}<p class="lede" id="srcount">${hits.length?`${plural(hits.length,'result')}${nMine&&pins.length?` · ${nMine} in your subjects`:''}.`:'No results.'} ${SIDX?'Searches the full notes of every subject.':'Searching titles now; the full notes are being added in a moment.'}${hits.length?'<span class="kbd"> Press ↓ to move through the results.</span>':''}</p>
+ main.innerHTML=`<h1>Search: “${esc(corrected?term:term)}”</h1>${corrected?`<p class="amsg">No results for “${esc(corrected)}”. Showing results for <strong>${esc(term)}</strong>.</p>`:''}<p class="lede" id="srcount">${hits.length?`${plural(hits.length,'result')}${nMine&&pins.length?` · ${nMine} in your subjects`:''}.`:'No results.'} ${SIDX?'Searches the full notes of every subject.':me?'Searching titles now; the full notes are being added in a moment.':'Searching topic titles. Log in or sign up free to search inside the notes too.'}${hits.length?'<span class="kbd"> Press ↓ to move through the results.</span>':''}</p>
  ${nMine&&pins.length&&nMine<hits.length?`<div class="srch-f" role="group" aria-label="Which results"><button type="button" aria-pressed="${!showAll}" data-sa="0">My subjects (${nMine})</button><button type="button" aria-pressed="${showAll}" data-sa="1">All subjects (${hits.length})</button></div>`:''}
  <div class="res">${shown.slice(0,100).map(h=>`<a href="${h.h}" style="border-left:5px solid ${h.c}"><small>${esc(h.a)}</small><br><strong>${esc(h.b)}</strong>${h.snip?`<br><small>${esc(h.snip)}</small>`:''}</a>`).join('')}</div>
  ${!hits.length?'<p>Try a shorter word, or a topic name such as “suvat”, “binomial” or “photosynthesis”.</p>':''}`;
@@ -758,13 +780,8 @@ function lockedPage(what,h){
  const m=h&&h.match(/^(.+)-(\d+)$/);if(!(m&&SPEC[m[1]]&&SPEC[m[1]].ready))return;
  const p=SPEC[m[1]];load(p.id,true).then(d=>{const t=d.all[+m[2]];if(!t||location.hash.slice(1)!==h||me)return;
   document.body.style.setProperty('--c',p.s.col);
-  const box=document.createElement('div');box.innerHTML=t.h;box.querySelectorAll('.solbtn,.sol').forEach(x=>x.remove());
-  // same amount as the Google preview page: whole sections, about a quarter of the notes
-  const kids=[...box.children],parts=[];kids.forEach(k=>{if(k.tagName==='H3'||!parts.length)parts.push([]);parts[parts.length-1].push(k)});
-  const len=p=>p.reduce((a,k)=>a+k.outerHTML.length,0),total=parts.reduce((a,p)=>a+len(p),0)||1;let kp=[],size=0;
-  for(const pt of parts){if(kp.length&&size+len(pt)>Math.max(1400,total*0.3))break;kp.push(pt);size+=len(pt);if(size>=total*0.25&&size>=900)break}
-  if(kp.length===parts.length&&parts.length>1)kp.pop();
-  const keep=kp.flat().map(k=>k.outerHTML).join(''),heads=parts.slice(kp.length).map(p=>p[0]).filter(k=>k.tagName==='H3').map(k=>k.textContent);
+  // the public outline holds only the same short preview as the Google page
+  const keep=t.h,heads=t.heads||[];
   const free=t.q.filter(q=>!q.lk).length,pro=t.q.length-free;
   main.innerHTML=`<article class="lockpv"><div class="crumb"><a href="#${p.id}">${esc(p.s.name)} · ${esc(p.board)}</a> · ${esc(t.y)} · Topic ${t.i+1} of ${d.all.length}</div>
   <div class="th"><h1>${esc(t.t)}</h1></div><div class="notes">${keep}</div>
@@ -1107,7 +1124,7 @@ if(AUTH_ON){
   if(ev==='PASSWORD_RECOVERY'){amode='newpass';authForm('Choose a new password for your account.');if(!adlg.open)adlg.showModal()}
   if(me){if(forced){unforce();if(adlg.open&&amode!=='newpass')adlg.close()}}
   if(me&&me.id!==was)setTimeout(loadProfile,0);
-  if(!me){profile=undefined;if(ev==='SIGNED_OUT'){setPins([]);setDone({});window.resetStudy&&resetStudy();if(gateFor(location.hash.slice(1)||'home'))setTimeout(route,0)}if(ev!=='PASSWORD_RECOVERY')setTimeout(()=>{if(!me)forceAuth()},0)}
+  if(!me){profile=undefined;if(ev==='SIGNED_OUT'){wipeNotes();setPins([]);setDone({});window.resetStudy&&resetStudy();if(gateFor(location.hash.slice(1)||'home'))setTimeout(route,0)}if(ev!=='PASSWORD_RECOVERY')setTimeout(()=>{if(!me)forceAuth()},0)}
   drawAcct();
  });
 }
@@ -1171,7 +1188,7 @@ async function refreshSub(){
  if(!(me&&sb)){sub=null;grant=null;drawToolsNav();return}
  const [r1,r2]=await Promise.all([sb.from('subscriptions').select('*').eq('user_id',me.id).maybeSingle(),sb.from('pro_grants').select('expires_at').eq('user_id',me.id).maybeSingle()]);
  sub=r1.data||null;grant=(r2&&!r2.error&&r2.data)||null;drawToolsNav();
- if(isPro()){let ch=false;for(const id in cache)if(!cache[id].proMerged){await mergePro(id,cache[id]);ch=ch||cache[id].proMerged}if(ch&&cur)route()}
+ if(isPro()){let ch=false;for(const id of Object.keys(cache)){const d=cache[id];if(d&&!d.outline&&!d.proMerged){await mergePro(id,d);ch=ch||d.proMerged}}if(ch&&cur)route()}
  else{ // Pro has lapsed (or never held): don't leave downloaded Pro answers cached on this device
   try{Object.keys(localStorage).filter(k=>k.startsWith('rev-pro-')).forEach(k=>localStorage.removeItem(k))}catch(e){}
   let ch=false;for(const id in cache)if(cache[id].proMerged){delete cache[id];ch=true}if(ch&&cur)route()}
@@ -1185,7 +1202,7 @@ window.planPrice=planPrice;
 function lockMsg(){return isPro()?"This Pro content couldn't be loaded. Check your internet connection and refresh the page. If it keeps happening, use Report a mistake to tell us.":`Questions ${FREE_Q+1} onwards are part of Pro. See the Pro tab to unlock them${sub?'':', or try Pro free for 7 days'}.`}
 // Pro answers and guides live in a private Supabase storage bucket that only Pro accounts can read.
 window.mergePro=async function(id,d){
- if(d.proMerged||!isPro()||!sb)return;
+ if(d.outline||d.proMerged||!isPro()||!sb)return;
  if(d.proTried&&Date.now()-d.proTried<30000)return;d.proTried=Date.now();
  let p=null;
  try{const {data,error}=await sb.storage.from('pro').download(id+'.json');if(error)throw error;const txt=await data.text();p=JSON.parse(txt);try{localStorage.setItem('rev-pro-'+id,txt)}catch(e){}}
@@ -1627,7 +1644,7 @@ async function classTopics(gid){
 
 // ---------- long answers: 6-mark questions, extended responses and essays ----------
 let LONGD=null;
-async function longData(){if(!LONGD){const r=await fetch('data/long.json');if(!r.ok)throw new Error('load');LONGD=await r.json()}return LONGD}
+async function longData(){if(!LONGD)LONGD=await notesFile('long');return LONGD}
 const KIND={'6-mark':'6-mark level-of-response question','extended':'Extended response','essay':'25-mark essay','structured':'Structured exam question'};
 async function longPage(){
  let L;try{L=await longData()}catch(e){main.innerHTML='<section class="tool"><h1>Long answers</h1><p class="amsg bad">Couldn\'t load the questions. Check your connection and try again.</p></section>';return}
@@ -1718,7 +1735,7 @@ window.printTopic=function(t){
 window.saveOffline=async function(ids){
  if(!isPro()){location.hash='pro';toast('Offline access is a Pro feature.');return}
  if(!('caches' in window)||!navigator.serviceWorker){toast("This browser doesn't support offline saving.");return}
- try{const c=await caches.open('rb-v2');await c.addAll(['./','./index.html','./config.js','./js/supabase.min.js','./js/katex/katex.min.css','./js/katex/katex.min.js','./js/katex/auto-render.min.js',...ids.map(id=>`data/${id}.json`)]);
+ try{const c=await caches.open('rb-v3');await c.addAll(['./','./index.html','./config.js','./js/supabase.min.js','./js/katex/katex.min.css','./js/katex/katex.min.js','./js/katex/auto-render.min.js',...ids.map(id=>`data/outline-${id}.json`)]);for(const f of [...ids,'search','long'])await notesFile(f);
   study.plan.offline=[...new Set([...(study.plan.offline||[]),...ids])];saveStudy();toast('Saved. These notes will open even without internet.')}
  catch(e){toast("Couldn't save for offline: "+e.message)}
 };

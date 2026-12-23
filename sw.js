@@ -1,8 +1,8 @@
 // Offline support: network first, falling back to anything saved in the cache.
-const C = 'rb-v2';
+const C = 'rb-v3', KEEP = [C, 'sw-notes']; // sw-notes: the signed-in user's own copy of the notes
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(
-  caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim())
+  caches.keys().then(ks => Promise.all(ks.filter(k => !KEEP.includes(k)).map(k => caches.delete(k)))).then(() => self.clients.claim())
 ));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
